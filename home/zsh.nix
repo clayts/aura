@@ -52,7 +52,13 @@
       nix-direnv.enable = true;
       silent = true;
     };
-    git.enable = true;
+    git = {
+      enable = true;
+      # Name and email are set by hand with git config --global, which writes
+      # to ~/.gitconfig (see os/users.nix), so they stay out of this repo.
+      # Including it here also gives them to tools that only read this file
+      includes = [ { path = "~/.gitconfig"; } ];
+    };
     delta = {
       enable = true;
       enableGitIntegration = true;
