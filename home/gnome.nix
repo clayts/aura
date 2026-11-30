@@ -21,7 +21,7 @@ in
     file-roller
     eyedropper
     celluloid
-    gitg
+    gitte
     impression
     mission-center
     proton-vpn

@@ -52,7 +52,10 @@
       nix-direnv.enable = true;
       silent = true;
     };
-    git.enable = true;
+    git = {
+      enable = true;
+      includes = [ { path = "~/.gitconfig"; } ];
+    };
     delta = {
       enable = true;
       enableGitIntegration = true;
