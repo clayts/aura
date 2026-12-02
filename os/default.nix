@@ -8,6 +8,16 @@
   networking.hostName = "aura";
   system.stateVersion = "26.11";
   environment.systemPackages = [ pkgs.hunspellDicts.en_GB-ize ];
+  # enchant, which GTK apps spellcheck through, is built with hspell, a Hebrew
+  # checker with its dictionary built in, so Hebrew is always offered. Swapped
+  # into the built system rather than overlaid, so only enchant is rebuilt, not
+  # webkitgtk and everything else that depends on it
+  system.replaceDependencies.replacements = [
+    {
+      oldDependency = pkgs.enchant;
+      newDependency = pkgs.enchant.override { withHspell = false; };
+    }
+  ];
   boot = {
     tmp.useTmpfs = true;
     # 7.3's webcam driver caps gain too low, leaving the picture dark. 7.4 fixes
