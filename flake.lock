@@ -1,5 +1,25 @@
 {
   "nodes": {
+    "craft": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796327821,
+        "narHash": "sha256-400SJKrNhVmJNMJcyLzZ/jfZNygFmehLU3nkieZnJLg=",
+        "owner": "clayts",
+        "repo": "craft",
+        "rev": "baf5bb89023691e6da324d464537d01506d7e5dd",
+        "type": "github"
+      },
+      "original": {
+        "owner": "clayts",
+        "repo": "craft",
+        "type": "github"
+      }
+    },
     "disko": {
       "inputs": {
         "nixpkgs": [
@@ -79,6 +99,7 @@
     },
     "root": {
       "inputs": {
+        "craft": "craft",
         "disko": "disko",
         "home-manager": "home-manager",
         "nix-index-database": "nix-index-database",

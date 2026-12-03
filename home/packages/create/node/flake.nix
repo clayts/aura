@@ -13,7 +13,8 @@
             nixfmt
 
             nodejs
-            package-version-server
+            typescript-language-server
+            vscode-langservers-extracted
             superhtml
           ];
         };
