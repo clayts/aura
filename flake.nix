@@ -12,6 +12,10 @@
         home-manager.follows = "home-manager";
       };
     };
+    craft = {
+      url = "github:clayts/craft";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nix-index-database = {
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -60,7 +64,6 @@
           nixfmt
           shellcheck
           vscode-langservers-extracted
-          package-version-server
           basedpyright
           ruff
           (python3.withPackages (ps: [ ps.terminaltexteffects ]))

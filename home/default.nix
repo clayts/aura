@@ -15,7 +15,7 @@ in
     ./ghostty.nix
     ./gnome.nix
     ./micro.nix
-    ./zeditor.nix
+    ./craft.nix
     ./zsh.nix
   ];
   _module.args = { inherit packages; };
@@ -32,6 +32,7 @@ in
   };
   xdg = {
     enable = true;
+    mimeApps.enable = true;
     userDirs = {
       enable = true;
       createDirectories = true;
