@@ -96,10 +96,11 @@ in
     underlines.information = style.colors.blue;
   };
 
-  # Adwaita Dark, but for the colours that pick out what text is: aura's, as
-  # Zed had them. What this leaves out is Adwaita Dark's, and a style it sets
-  # replaces all of Adwaita Dark's, so each repeats the weight, slant and
-  # underline that Adwaita Dark gives
+  # Adwaita Dark, but for the colours that pick out what text is, which are
+  # aura's, as Zed had them; strings, escapes and preprocessor lines, which are
+  # bold in the text's own grey; and comments, which are italic. What this
+  # leaves out is Adwaita Dark's, and a style it sets replaces all of Adwaita
+  # Dark's, so each repeats the rest of what Adwaita Dark gives it
   xdg.dataFile."gtksourceview-5/styles/${scheme}.xml".text = with style.colors; ''
     <?xml version="1.0" encoding="UTF-8"?>
     <style-scheme id="${scheme}" name="Aura Dark" parent-scheme="Adwaita-dark" version="1.0">
@@ -112,6 +113,8 @@ in
       <style name="def:base-n-integer" foreground="${red}"/>
       <style name="def:boolean" foreground="${orange}"/>
       <style name="def:builtin" foreground="${green}"/>
+      <!-- In Adwaita Dark's grey for comments -->
+      <style name="def:comment" foreground="#777777" italic="true"/>
       <style name="def:constant" foreground="${yellow}"/>
       <style name="def:decimal" foreground="${red}"/>
       <style name="def:emphasis" foreground="${purple}" italic="true"/>
@@ -127,11 +130,18 @@ in
       <style name="def:net-address" foreground="${blue}" underline="low"/>
       <style name="def:number" foreground="${red}"/>
       <style name="def:preformatted-section" foreground="${green}"/>
+      <style name="def:preprocessor" bold="true"/>
+      <style name="def:special-char" bold="true"/>
       <style name="def:statement" foreground="${orange}" bold="true"/>
+      <style name="def:string" bold="true"/>
       <style name="def:strong-emphasis" foreground="${orange}" bold="true"/>
       <style name="def:type" foreground="${blue}" bold="true"/>
       <style name="def:warning" underline="error" underline-color="${orange}"/>
 
+      <style name="c-sharp:format" use-style="def:special-char"/>
+      <style name="c-sharp:preprocessor" use-style="def:preprocessor"/>
+      <style name="c:printf" use-style="def:special-char"/>
+      <style name="c:signal-name" use-style="def:constant"/>
       <style name="c:storage-class" foreground="${orange}" bold="true"/>
       <style name="c:type-keyword" foreground="${orange}" bold="true"/>
       <style name="css:class-selector" foreground="${orange}"/>
@@ -147,12 +157,14 @@ in
       <style name="diff:location" foreground="${purple}"/>
       <style name="diff:removed-line" foreground="${red}"/>
       <style name="go:external" foreground="${orange}"/>
+      <style name="go:printf" use-style="def:special-char"/>
       <style name="json:keyname" foreground="${cyan}"/>
       <style name="nix:path" foreground="${yellow}" underline="single"/>
       <style name="nix:uri" foreground="${yellow}" underline="single"/>
       <style name="python:builtin-function" foreground="${green}"/>
       <style name="python:class-name" foreground="${blue}" bold="true"/>
       <style name="python:decorator" foreground="${purple}"/>
+      <style name="python:format" use-style="def:special-char"/>
       <style name="python:module-handler" foreground="${orange}"/>
       <style name="rust:attribute" foreground="${purple}"/>
       <style name="rust:lifetime" foreground="${orange}" bold="false" italic="false"/>
@@ -162,8 +174,10 @@ in
       <style name="toml:non-standard-key" foreground="${cyan}" bold="true"/>
       <style name="toml:variable" foreground="${cyan}" bold="true"/>
       <style name="xml:attribute-name" foreground="${purple}"/>
+      <style name="xml:attribute-value" use-style="def:string"/>
       <style name="xml:element-name" foreground="${red}"/>
       <style name="xml:namespace" foreground="${yellow}"/>
+      <style name="xml:processing-instruction" use-style="def:preprocessor"/>
       <style name="yaml:map-key" foreground="${cyan}" bold="true"/>
     </style-scheme>
   '';
