@@ -1,6 +1,5 @@
 {
   pkgs,
-  lib,
   inputs,
   osConfig,
   style,
@@ -8,27 +7,15 @@
 }:
 let
   craft = inputs.craft.packages.${pkgs.stdenv.hostPlatform.system}.default;
-  # Craft's application ID, which names its .desktop file
-  id = "io.github.clayts.Craft";
   # The GtkSourceView colour scheme that Craft shows text in
   scheme = "aura-dark";
 in
 {
   home.packages = [ craft ];
-  xdg.mimeApps = {
-    defaultApplications = lib.genAttrs [
-      "application/x-shellscript"
-      "text/x-shellscript"
-      "application/x-sh"
-      "text/x-sh"
-    ] (_: "${id}.desktop");
-    # Empty files, which Zed's .desktop file took as well as text
-    associations.added."application/x-zerosize" = "${id}.desktop";
-  };
 
   xdg.configFile."craft/config.json".text = builtins.toJSON {
     dark = true;
-    grid = true;
+    # grid = true;
     inherit scheme;
     servers = {
       nix = [
