@@ -7,11 +7,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796367781,
-        "narHash": "sha256-LhpirCJjTdRPb5S50Yq51CDqJHQClCBw/RdwOxf1Emk=",
+        "lastModified": 1796370190,
+        "narHash": "sha256-gIp/SB15COPmy4mZJwXigWsIZ7UHJkOTq2a7StHW6IM=",
         "owner": "clayts",
         "repo": "craft",
-        "rev": "06f755d9f4eb0f6c2dccf54bb94e62037fcdcdb7",
+        "rev": "e215e9678174bb23ec7c7afea9585ae0c9f04a5b",
         "type": "github"
       },
       "original": {
@@ -48,11 +48,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796309565,
-        "narHash": "sha256-iWVYnOfaPAyAwOsmObU2mZxdvAm70yruQ+hnThl5syw=",
+        "lastModified": 1796442876,
+        "narHash": "sha256-VjVgiw06w0p7noFCoSdJb61D+RtM8mHN+z3WCBzjlGA=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "782454e2b534532bf0dfbd23227cd9c98a7a7f28",
+        "rev": "40c962e04f1b4b9cc9d3c2cbffd353671569e064",
         "type": "github"
       },
       "original": {
