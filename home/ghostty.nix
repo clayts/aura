@@ -10,7 +10,7 @@
     enable = true;
     themes = {
       "Custom" = with style.colors; {
-        background = "#000000";
+        background = grey0;
         foreground = grey5;
         cursor-color = grey5;
         selection-background = grey2;
@@ -45,7 +45,7 @@
         emoji.name
       ];
       font-size = style.fonts.mono.size;
-      adjust-cell-height = -2;
+      adjust-cell-height = 0;
       font-feature = style.fonts.mono.features;
       theme = "Custom";
       palette-generate = true;
@@ -53,10 +53,11 @@
       shell-integration = "zsh";
       shell-integration-features = "sudo";
       mouse-hide-while-typing = true;
-      window-theme = "ghostty";
-      gtk-toolbar-style = "flat";
+      window-theme = "system";
+      gtk-toolbar-style = "raised";
+      gtk-titlebar-style = "native";
       window-padding-x = 9;
-      window-padding-y = 3;
+      window-padding-y = "1,8";
       window-padding-balance = true;
       confirm-close-surface = false;
       window-width = 80;
