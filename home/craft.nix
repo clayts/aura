@@ -126,8 +126,8 @@ in
       <style name="def:strong-emphasis" foreground="${orange}" bold="true"/>
       <style name="def:type" foreground="${blue}" bold="true"/>
       <style name="def:warning" underline="error" underline-color="${orange}"/>
-      <!-- GtkSourceView draws these faint, so a dim grey is barely there -->
-      <style name="right-margin" foreground="${grey3}" background="${grey3}"/>
+      <!-- Barely off the background: grey2 a step off grey0, grey1 a half step -->
+      <style name="right-margin" foreground="${grey2}" background="${grey1}"/>
 
       <style name="c-sharp:format" use-style="def:special-char"/>
       <style name="c-sharp:preprocessor" use-style="def:preprocessor"/>
