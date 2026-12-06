@@ -47,6 +47,10 @@ in
           #nav-bar-overflow-button {
             display: none !important;
           }
+          /* 7px between the tabs and the window's sides, rather than the theme's 6px */
+          #TabsToolbar {
+            padding-inline: 4px !important;
+          }
           @media -moz-pref("gnomeTheme.systemIcons") {
             /* Colour system icons like the theme's own ones, rather than a fixed grey */
             :root {
