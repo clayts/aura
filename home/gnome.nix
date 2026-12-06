@@ -157,7 +157,7 @@ in
   };
   dconf.settings = {
     "org/gnome/shell".favorite-apps = [
-      "zen-beta.desktop"
+      "firefox.desktop"
       "org.gnome.Nautilus.desktop"
     ];
     "org/gnome/settings-daemon/plugins/power" = {

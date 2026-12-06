@@ -1,6 +1,7 @@
 {
   inputs,
   config,
+  lib,
   pkgs,
   ...
 }:
@@ -11,6 +12,13 @@ let
   '';
 in
 {
+  # Only web pages and links
+  xdg.mimeApps.defaultApplications = lib.genAttrs [
+    "text/html"
+    "application/xhtml+xml"
+    "x-scheme-handler/http"
+    "x-scheme-handler/https"
+  ] (_: "firefox.desktop");
   programs.firefox = {
     enable = true;
     policies = {
@@ -102,7 +110,6 @@ in
               "toolbar-menubar" = [ "menubar-items" ];
               "TabsToolbar" = [
                 "tabbrowser-tabs"
-                "customizableui-special-spring3"
                 "alltabs-button"
               ];
               "vertical-tabs" = [ ];
