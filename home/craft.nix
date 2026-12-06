@@ -126,8 +126,8 @@ in
       <style name="def:strong-emphasis" foreground="${orange}" bold="true"/>
       <style name="def:type" foreground="${blue}" bold="true"/>
       <style name="def:warning" underline="error" underline-color="${orange}"/>
-      <!-- Faint: a line between grey2 and grey3, and grey1, barely off grey0, beyond it -->
-      <style name="right-margin" foreground="${style.darken 0.6 grey3}" background="${grey1}"/>
+      <!-- Faint: a line between grey2 and grey3, and grey2 beyond it -->
+      <style name="right-margin" foreground="${style.darken 0.6 grey3}" background="${grey2}"/>
 
       <style name="c-sharp:format" use-style="def:special-char"/>
       <style name="c-sharp:preprocessor" use-style="def:preprocessor"/>
