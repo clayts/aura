@@ -15,8 +15,6 @@ in
 
   xdg.configFile."craft/config.json".text = builtins.toJSON {
     dark = true;
-    # grid = true;
-    # Where the right margin is drawn
     width = 80;
     inherit scheme;
     servers = {
