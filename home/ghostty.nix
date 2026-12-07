@@ -53,7 +53,7 @@
       shell-integration = "zsh";
       shell-integration-features = "sudo";
       mouse-hide-while-typing = true;
-      window-theme = "dark";
+      window-theme = "ghostty";
       gtk-toolbar-style = "flat";
       gtk-titlebar-style = "native";
       window-padding-x = 9;
