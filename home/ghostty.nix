@@ -54,7 +54,7 @@
       shell-integration-features = "sudo";
       mouse-hide-while-typing = true;
       window-theme = "dark";
-      gtk-toolbar-style = "raised";
+      gtk-toolbar-style = "flat";
       gtk-titlebar-style = "native";
       window-padding-x = 9;
       window-padding-y = "1,8";
