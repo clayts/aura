@@ -51,6 +51,11 @@ in
           #TabsToolbar {
             padding-inline: 4px !important;
           }
+          /* The search icon in an empty URL bar, in the square a page's shield
+             takes, 9px in, rather than 4px from the bar's rounded end */
+          #identity-box[pageproxystate="invalid"] {
+            padding-inline: 5px !important;
+          }
           @media -moz-pref("gnomeTheme.systemIcons") {
             /* Colour system icons like the theme's own ones, rather than a fixed grey */
             :root {
