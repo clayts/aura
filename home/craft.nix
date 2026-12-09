@@ -70,7 +70,10 @@ in
       "regexp".dark = cyan;
       "type".bold = false;
     };
-    underlines.information = style.colors.blue;
+    underlines = with style.colors; {
+      information = blue;
+      hint = grey4;
+    };
   };
 
   # Adwaita Dark, but for the colours that pick out what text is, which are
@@ -89,7 +92,7 @@ in
       <style name="def:base-n-integer" foreground="${red}"/>
       <style name="def:boolean" foreground="${orange}"/>
       <style name="def:builtin" foreground="${green}"/>
-      <style name="def:comment" foreground="#777777" italic="true"/>
+      <style name="def:comment" foreground="${grey3}" italic="true"/>
       <style name="def:constant" foreground="${yellow}"/>
       <style name="def:decimal" foreground="${red}"/>
       <style name="def:emphasis" foreground="${purple}" italic="true"/>
