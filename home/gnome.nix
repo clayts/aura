@@ -34,6 +34,7 @@ in
       package = pkgs.adw-gtk3;
     };
     cursorTheme = style.cursors;
+    gtk4.extraCss = style.gnome.css;
   };
   programs.gnome-shell = {
     enable = true;
