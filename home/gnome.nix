@@ -85,7 +85,7 @@ in
     ipv6 = true;
     anonymous_crash_reports = true;
     features = {
-      netshield = 1; # 0 off, 1 malware, 2 malware, ads and trackers
+      netshield = 2; # 0 off, 1 malware, 2 malware, ads and trackers
       moderate_nat = false;
       vpn_accelerator = true;
       port_forwarding = false;
