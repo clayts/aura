@@ -1,5 +1,5 @@
 { pkgs }:
-(import ./lib.nix).generate rec {
+(import ./lib.nix).generate {
   inherit pkgs;
   fonts = {
     sans = {
@@ -34,7 +34,7 @@
       package = pkgs.noto-fonts-color-emoji;
     };
   };
-  colors = pkgs.lib.importJSON ./colors.json;
+  colors = ./colors.json;
   icons = {
     name = "MoreWaita";
     package = pkgs.morewaita-icon-theme;
@@ -46,6 +46,6 @@
   };
   gnome = {
     scheme = "default";
-    accent = colors.blue;
+    accent = "blue";
   };
 }
