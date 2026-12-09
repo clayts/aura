@@ -7,7 +7,6 @@
 }:
 let
   craft = inputs.craft.packages.${pkgs.stdenv.hostPlatform.system}.default;
-  # The GtkSourceView colour scheme that Craft shows text in
   scheme = "aura-dark";
 in
 {
@@ -43,9 +42,6 @@ in
         };
       rust-analyzer.rust-analyzer.check.command = "clippy";
     };
-    # How what language servers pick out looks: as in Craft's own theme, but
-    # in aura's colours, as Zed had them, and only in dark, as Craft always is.
-    # What this leaves alone, the scheme colours
     theme = with style.colors; {
       "namespace, toolModule".dark = orange;
       "class, enum, interface, struct, type, typeAlias, typeParameter, union, builtinType, selfTypeKeyword" =
@@ -64,10 +60,6 @@ in
       "*.mutable".underline = true;
       "*.deprecated".strikethrough = true;
     };
-    # nixd names its tokens after others: builtins are static keywords, true
-    # and false static macros, variables from `with` async interfaces, and
-    # lambdas' arguments (and null) regular expressions, which here look like
-    # what they are. The attributes in a path are types, but not bold ones
     themes.nix = with style.colors; {
       "keyword.static".dark = green;
       "macro.static".dark = orange;
@@ -78,8 +70,6 @@ in
       "regexp".dark = cyan;
       "type".bold = false;
     };
-    # The colours that underline what servers find wrong: errors' and
-    # warnings' are the scheme's
     underlines.information = style.colors.blue;
   };
 
@@ -96,11 +86,9 @@ in
         <property name="variant">dark</property>
         <property name="light-variant">Adwaita</property>
       </metadata>
-
       <style name="def:base-n-integer" foreground="${red}"/>
       <style name="def:boolean" foreground="${orange}"/>
       <style name="def:builtin" foreground="${green}"/>
-      <!-- In Adwaita Dark's grey for comments -->
       <style name="def:comment" foreground="#777777" italic="true"/>
       <style name="def:constant" foreground="${yellow}"/>
       <style name="def:decimal" foreground="${red}"/>
@@ -124,7 +112,6 @@ in
       <style name="def:strong-emphasis" foreground="${orange}" bold="true"/>
       <style name="def:type" foreground="${blue}" bold="true"/>
       <style name="def:warning" underline="error" underline-color="${orange}"/>
-
       <style name="c-sharp:format" use-style="def:special-char"/>
       <style name="c-sharp:preprocessor" use-style="def:preprocessor"/>
       <style name="c:printf" use-style="def:special-char"/>
