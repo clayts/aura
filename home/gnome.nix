@@ -239,5 +239,6 @@ in
       performance-sliding-graphs = true;
       apps-page-core-count-affects-percentages = true;
     };
+    "de/wwwtech/gitte".compact-mode = true;
   };
 }
