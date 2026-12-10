@@ -22,26 +22,20 @@
         version = 7;
       };
     in
-    pkgs.symlinkJoin {
+    pkgs.writeShellApplication {
       name = "create";
-      paths = [
-        (pkgs.writeShellApplication {
-          name = "create";
-          runtimeEnv = {
-            templates = ./create;
-            inherit lock;
-          };
-          runtimeInputs = with pkgs; [
-            git
-            direnv
-            go
-            nodejs
-            cargo
-          ];
-          text = builtins.readFile ./create/create.sh;
-        })
-        (pkgs.writeTextDir "share/zsh/site-functions/_create" (builtins.readFile ./create/_create))
+      runtimeEnv = {
+        templates = ./create;
+        inherit lock;
+      };
+      runtimeInputs = with pkgs; [
+        git
+        direnv
+        go
+        nodejs
+        cargo
       ];
+      text = builtins.readFile ./create/create.sh;
     };
   # safe.py, as the safe command and as a Nautilus extension
   safe = pkgs.runCommand "safe" { meta.mainProgram = "safe"; } ''

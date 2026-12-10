@@ -9,6 +9,7 @@ Create a project in ./<name>, with git and direnv set up.
 
 Languages:
   go        Go module
+  markdown  Markdown document
   node      Node package
   python    Python script
   rust      Rust binary crate
@@ -32,7 +33,7 @@ fi
 kind=$1
 name=$2
 case "$kind" in
-    go | node | python | rust) template=$kind ;;
+    go | markdown | node | python | rust) template=$kind ;;
     rust-lib) template=rust ;;
     *)
         usage >&2
@@ -55,6 +56,7 @@ case "$kind" in
             exit 1
         }
         ;;
+    markdown) printf '# %s\n' "$name" >"$name.md" ;;
     node) npm init -y >/dev/null ;;
     python) mv main.py "$name.py" ;;
     rust) cargo init -q --vcs none --bin ;;
