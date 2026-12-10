@@ -47,7 +47,7 @@ let
         }
         {
           name = "KataGo";
-          path = "${pkgs.katagoCPU}/bin/katago";
+          path = "${pkgs.katago}/bin/katago";
           args = "gtp -model ${neural-network} -config ${katago-config}";
         }
       ];
