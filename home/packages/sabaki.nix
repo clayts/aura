@@ -1,10 +1,8 @@
 { pkgs }:
 let
   katago-config = pkgs.writeText "config" ''
-    logDir = /tmp/gtp_logs
-    logAllGTPCommunication = true
-    logSearchInfo = true
-    logSearchInfoForChosenMove = false
+    logAllGTPCommunication = false
+    logSearchInfo = false
     logToStderr = false
     rules = tromp-taylor
     allowResignation = true
