@@ -152,7 +152,9 @@ def ask_to_create(folder, problem=None):
         try:
             argv = create(safe, "-passfile=/dev/stdin")
         except FileExistsError:
-            return ask_to_create(folder, f"There's already something called {name} here")
+            return ask_to_create(
+                folder, f"There's already something called {name} here"
+            )
         except OSError as error:
             return show_error(describe(error))
 
@@ -197,7 +199,9 @@ class Safes(GObject.GObject, Nautilus.MenuProvider, Nautilus.InfoProvider):
         # Remove where safes were unlocked once they're ejected, including any
         # ejected while Nautilus wasn't running
         self.monitor = Gio.VolumeMonitor.get()
-        self.monitor.connect("mount-removed", lambda _, mount: remove(mount.get_root().get_path()))
+        self.monitor.connect(
+            "mount-removed", lambda _, mount: remove(mount.get_root().get_path())
+        )
         for mount in glob.glob(os.path.join(glob.escape(MEDIA), "*", "*")):
             remove(mount)
 
@@ -224,7 +228,10 @@ class Safes(GObject.GObject, Nautilus.MenuProvider, Nautilus.InfoProvider):
         location = file.get_location()
         flags = Gio.FileQueryInfoFlags.NONE
         try:
-            if location.query_info(ICON, flags).get_attribute_string(ICON) != "folder-private":
+            if (
+                location.query_info(ICON, flags).get_attribute_string(ICON)
+                != "folder-private"
+            ):
                 location.set_attribute_string(ICON, "folder-private", flags)
         except GLib.Error:  # somewhere Nautilus can't keep icons
             pass
