@@ -34,13 +34,11 @@ in
         in
         {
           nixpkgs.expr = "import ${system-flake}.inputs.nixpkgs { }";
-          formatting.command = [ "nixfmt" ];
           options = {
             nixos.expr = nixos-options;
             home-manager.expr = "${nixos-options}.home-manager.users.type.getSubOptions []";
           };
         };
-      rust-analyzer.rust-analyzer.check.command = "clippy";
     };
     theme = with style.colors; {
       "namespace, toolModule".dark = orange;
