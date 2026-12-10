@@ -63,6 +63,8 @@
           vscode-langservers-extracted
           basedpyright
           ruff
+          marksman
+          rumdl
           (python3.withPackages (ps: [ ps.terminaltexteffects ]))
         ];
       };
