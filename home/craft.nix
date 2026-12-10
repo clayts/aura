@@ -21,10 +21,6 @@ in
         "nixd"
         "--semantic-tokens=true"
       ];
-      html = [
-        "superhtml"
-        "lsp"
-      ];
     };
     settings = {
       nixd.nixd =

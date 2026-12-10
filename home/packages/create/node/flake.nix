@@ -15,7 +15,6 @@
             nodejs
             typescript-language-server
             vscode-langservers-extracted
-            superhtml
           ];
         };
       };
