@@ -26,6 +26,7 @@ in
     mission-center
     proton-vpn
   ];
+
   gtk = {
     enable = true;
     iconTheme = style.icons;
@@ -35,6 +36,7 @@ in
     };
     cursorTheme = style.cursors;
   };
+
   programs.gnome-shell = {
     enable = true;
     extensions = map (package: { inherit package; }) (
@@ -63,81 +65,90 @@ in
       ]
     );
   };
+
+  xdg.configFile = {
+    "Proton/VPN/settings.json".text = builtins.toJSON {
+      protocol = "wireguard";
+      killswitch = 1;
+      custom_dns = {
+        enabled = false;
+        ip_list = [ ];
+      };
+      ipv6 = true;
+      anonymous_crash_reports = true;
+      features = {
+        netshield = 2; # 0 off, 1 malware, 2 malware, ads and trackers
+        moderate_nat = false;
+        vpn_accelerator = true;
+        port_forwarding = false;
+        split_tunneling = {
+          enabled = false;
+          mode = "exclude";
+          config_by_mode = lib.genAttrs [ "exclude" "include" ] (mode: {
+            inherit mode;
+            app_paths = [ ];
+            ip_ranges = [ ];
+          });
+        };
+      };
+    };
+    "Proton/VPN/app-config.json".text = builtins.toJSON {
+      tray_pinned_servers = [ ];
+      connect_at_app_startup = "CH";
+      start_app_minimized = true;
+    };
+  };
+
   home.activation.earthpaper = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     if [[ ! -e ${lib.escapeShellArg wallpaper} ]]; then
       run install -D -m 644 ${blankWallpaper} ${lib.escapeShellArg wallpaper}
     fi
   '';
-  xdg.configFile."Proton/VPN/settings.json".text = builtins.toJSON {
-    protocol = "wireguard";
-    killswitch = 1;
-    custom_dns = {
-      enabled = false;
-      ip_list = [ ];
-    };
-    ipv6 = true;
-    anonymous_crash_reports = true;
-    features = {
-      netshield = 2; # 0 off, 1 malware, 2 malware, ads and trackers
-      moderate_nat = false;
-      vpn_accelerator = true;
-      port_forwarding = false;
-      split_tunneling = {
-        enabled = false;
-        mode = "exclude";
-        config_by_mode = lib.genAttrs [ "exclude" "include" ] (mode: {
-          inherit mode;
-          app_paths = [ ];
-          ip_ranges = [ ];
-        });
+  systemd.user = {
+    services = {
+      earthpaper-init = {
+        Unit.Description = "Fetch an Earth View wallpaper to replace the blank one";
+        Service = {
+          Type = "oneshot";
+          ExecCondition = "${lib.getExe' pkgs.diffutils "cmp"} -s ${wallpaper} ${blankWallpaper}";
+          ExecStart = "${lib.getExe' pkgs.systemd "systemctl"} --user start --no-block earthpaper.service";
+        };
+        Install.WantedBy = [ "default.target" ];
+      };
+      earthpaper = {
+        Unit.Description = "Fetch a new Earth View wallpaper";
+        Service = {
+          Type = "oneshot";
+          ExecStart = lib.getExe (
+            pkgs.writeShellApplication {
+              name = "earthpaper-online";
+              runtimeInputs = [ pkgs.networkmanager ];
+              text = ''
+                # Listen before the first look, so a change in between isn't missed
+                exec {monitor}< <(LC_ALL=C nmcli --colors no monitor)
+                until [[ $(nmcli -t networking connectivity) == full ]]; do
+                    echo "Waiting for an internet connection..."
+                    # Look again at each change NetworkManager reports
+                    IFS= read -r _ <&"$monitor" || exit 1
+                done
+                kill $!
+                exec ${lib.getExe packages.earthpaper} ${lib.escapeShellArg wallpaper}
+              '';
+            }
+          );
+        };
       };
     };
-  };
-  xdg.configFile."Proton/VPN/app-config.json".text = builtins.toJSON {
-    tray_pinned_servers = [ ];
-    connect_at_app_startup = "CH";
-    start_app_minimized = true;
-  };
-  systemd.user.services.earthpaper-init = {
-    Unit.Description = "Fetch an Earth View wallpaper to replace the blank one";
-    Service = {
-      Type = "oneshot";
-      ExecCondition = "${lib.getExe' pkgs.diffutils "cmp"} -s ${wallpaper} ${blankWallpaper}";
-      ExecStart = "${lib.getExe' pkgs.systemd "systemctl"} --user start --no-block earthpaper.service";
-    };
-    Install.WantedBy = [ "default.target" ];
-  };
-  systemd.user.services.earthpaper = {
-    Unit.Description = "Fetch a new Earth View wallpaper";
-    Service = {
-      Type = "oneshot";
-      ExecStart = lib.getExe (
-        pkgs.writeShellApplication {
-          name = "earthpaper-online";
-          runtimeInputs = [ pkgs.networkmanager ];
-          text = ''
-            # Listen before the first look, so a change in between isn't missed
-            exec {monitor}< <(LC_ALL=C nmcli --colors no monitor)
-            until [[ $(nmcli -t networking connectivity) == full ]]; do
-                echo "Waiting for an internet connection..."
-                # Look again at each change NetworkManager reports
-                IFS= read -r _ <&"$monitor" || exit 1
-            done
-            kill $!
-            exec ${lib.getExe packages.earthpaper} ${lib.escapeShellArg wallpaper}
-          '';
-        }
-      );
+    timers.earthpaper = {
+      Unit.Description = "Fetch a new Earth View wallpaper every hour";
+      Timer = {
+        OnCalendar = "hourly";
+        Persistent = true;
+      };
+      Install.WantedBy = [ "timers.target" ];
     };
   };
-  systemd.user.timers.earthpaper = {
-    Unit.Description = "Fetch a new Earth View wallpaper every hour";
-    Timer = {
-      OnCalendar = "hourly";
-      Persistent = true;
-    };
-    Install.WantedBy = [ "timers.target" ];
-  };
+
   xdg.configFile."autostart/folder-icons.desktop".text =
     let
       icons = {
