@@ -11,11 +11,27 @@ let
   blankWallpaper = pkgs.runCommand "blank-wallpaper.jpeg" { } ''
     ${lib.getExe' pkgs.imagemagick "magick"} -size 1920x1200 'gradient:${style.colors.grey1}-${style.colors.grey0}' $out
   '';
+  # Waits until NetworkManager's connectivity check reaches the internet, then
+  # fetches. exec, not oneshot, so that the wait doesn't hold up default.target
   earthpaperService = {
-    Type = "oneshot";
-    ExecStart = "${lib.getExe packages.earthpaper} ${wallpaper}";
-    Restart = "on-failure";
-    RestartSec = "1min";
+    Type = "exec";
+    ExecStart = lib.getExe (
+      pkgs.writeShellApplication {
+        name = "earthpaper-online";
+        runtimeInputs = [ pkgs.networkmanager ];
+        text = ''
+          # Listen before the first look, so a change in between isn't missed
+          exec {monitor}< <(LC_ALL=C nmcli --colors no monitor)
+          until [[ $(nmcli -t networking connectivity) == full ]]; do
+              echo "Waiting for an internet connection..."
+              # Look again at each change NetworkManager reports
+              IFS= read -r _ <&"$monitor" || exit 1
+          done
+          kill $!
+          exec ${lib.getExe packages.earthpaper} ${lib.escapeShellArg wallpaper}
+        '';
+      }
+    );
   };
 in
 {
@@ -113,8 +129,8 @@ in
   };
   # A new wallpaper every hour, on the hour. The timer is persistent, so if the
   # computer was off or logged out when an hour struck, it fetches one as soon
-  # as the timer starts again, but not when no hour was missed. On failure,
-  # such as no network yet after login, it tries again each minute
+  # as the timer starts again, but not when no hour was missed. While it waits
+  # for the internet, the hours that strike don't queue up more fetches
   systemd.user.services.earthpaper = {
     Unit.Description = "Fetch a new Earth View wallpaper";
     Service = earthpaperService;
