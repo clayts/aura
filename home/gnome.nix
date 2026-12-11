@@ -135,7 +135,7 @@ in
     timers.earthpaper = {
       Unit.Description = "Fetch a new Earth View wallpaper every hour";
       Timer = {
-        OnCalendar = "hourly";
+        OnCalendar = "daily";
         Persistent = true;
       };
       Install.WantedBy = [ "timers.target" ];
