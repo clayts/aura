@@ -12,17 +12,20 @@ in
 {
   home.packages = [ craft ];
 
-  xdg.configFile."craft/config.json".text = builtins.toJSON {
+  xdg.configFile."craft/config.toml".source = (pkgs.formats.toml { }).generate "craft-config.toml" {
     dark = true;
     wrap_lines = true;
     inherit scheme;
     servers = {
       nix = [
-        "nixd"
-        "--semantic-tokens=true"
+        [
+          "nixd"
+          "--semantic-tokens=true"
+        ]
       ];
     };
     settings = {
+      rust-analyzer.rust-analyzer.check.command = "clippy";
       nixd.nixd =
         let
           system-flake = ''(builtins.getFlake "${osConfig.programs.nh.flake}")'';
