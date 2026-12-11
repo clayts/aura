@@ -25,7 +25,7 @@
     pkgs.writeShellApplication {
       name = "create";
       runtimeEnv = {
-        templates = ./create;
+        languages = ./create;
         inherit lock;
       };
       runtimeInputs = with pkgs; [

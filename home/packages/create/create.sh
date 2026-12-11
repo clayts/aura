@@ -1,6 +1,9 @@
-: "${templates:?}" # Set by runtimeEnv in home/packages/default.nix
+: "${languages:?}" # Set by runtimeEnv in home/packages/default.nix
 : "${lock:?}" # Set by runtimeEnv in home/packages/default.nix
 
+# Each language is a folder in $languages: its init.sh, whose first line is a
+# comment describing it, fills the new project's folder, from its template
+# folder, given as $template, and the project's name, as $name
 usage() {
     cat <<EOF
 Usage: ${0##*/} <language> <name>
@@ -8,12 +11,14 @@ Usage: ${0##*/} <language> <name>
 Create a project in ./<name>, with git and direnv set up.
 
 Languages:
-  go        Go module
-  markdown  Markdown document
-  node      Node package
-  python    Python script
-  rust      Rust binary crate
-  rust-lib  Rust library crate
+EOF
+    for init in "$languages"/*/init.sh; do
+        language=${init%/init.sh}
+        language=${language##*/}
+        description=$(head -n 1 "$init")
+        printf '  %-10s%s\n' "$language" "${description#\# }"
+    done
+    cat <<EOF
 
 Options:
   -h, --help  Show help
@@ -30,38 +35,25 @@ if [[ $# -ne 2 ]]; then
     usage >&2
     exit 1
 fi
-kind=$1
+language=$1
 name=$2
-case "$kind" in
-    go | markdown | node | python | rust) template=$kind ;;
-    rust-lib) template=rust ;;
-    *)
-        usage >&2
-        exit 1
-        ;;
-esac
+if [[ $language == */* || ! -f $languages/$language/init.sh ]]; then
+    usage >&2
+    exit 1
+fi
 if [[ -e $name ]]; then
     echo "$name already exists" >&2
     exit 1
 fi
 
-cp -rL --no-preserve=mode "$templates/$template" "$name"
-cp --no-preserve=mode "$lock" "$name/flake.lock"
+# shellcheck disable=SC2034 # Used by init.sh
+template=$languages/$language/template
+mkdir "$name"
 cd "$name" || exit
+# shellcheck source=/dev/null
+source "$languages/$language/init.sh"
+cp --no-preserve=mode "$lock" flake.lock
 git init -q
-case "$kind" in
-    go)
-        out=$(go mod init "$name" 2>&1) || {
-            echo "$out" >&2
-            exit 1
-        }
-        ;;
-    markdown) printf '# %s\n' "$name" >"$name.md" ;;
-    node) npm init -y >/dev/null ;;
-    python) mv main.py "$name.py" ;;
-    rust) cargo init -q --vcs none --bin ;;
-    rust-lib) cargo init -q --vcs none --lib ;;
-esac
 git add -A
 direnv allow
 echo "Created $name"
