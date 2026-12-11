@@ -196,24 +196,18 @@ in
       "type".bold = false;
     };
     servers = {
-      nixd = {
-        command = [
-          "nixd"
-          "--semantic-tokens=true"
-        ];
-        settings.nixd =
-          let
-            system-flake = ''(builtins.getFlake "${osConfig.programs.nh.flake}")'';
-            nixos-options = "${system-flake}.nixosConfigurations.${osConfig.networking.hostName}.options";
-          in
-          {
-            nixpkgs.expr = "import ${system-flake}.inputs.nixpkgs { }";
-            options = {
-              nixos.expr = nixos-options;
-              home-manager.expr = "${nixos-options}.home-manager.users.type.getSubOptions []";
-            };
+      nixd.settings.nixd =
+        let
+          system-flake = ''(builtins.getFlake "${osConfig.programs.nh.flake}")'';
+          nixos-options = "${system-flake}.nixosConfigurations.${osConfig.networking.hostName}.options";
+        in
+        {
+          nixpkgs.expr = "import ${system-flake}.inputs.nixpkgs { }";
+          options = {
+            nixos.expr = nixos-options;
+            home-manager.expr = "${nixos-options}.home-manager.users.type.getSubOptions []";
           };
-      };
+        };
       rust-analyzer.settings.rust-analyzer.check.command = "clippy";
     };
   };
