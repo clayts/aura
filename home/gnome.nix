@@ -27,16 +27,7 @@ in
     proton-vpn
   ];
 
-  gtk = {
-    enable = true;
-    iconTheme = style.icons;
-    gtk3.theme = {
-      name = "adw-gtk3";
-      package = pkgs.adw-gtk3;
-    };
-    cursorTheme = style.cursors;
-  };
-
+  # Extensions
   programs.gnome-shell = {
     enable = true;
     extensions = map (package: { inherit package; }) (
@@ -66,6 +57,7 @@ in
     );
   };
 
+  # ProtonVPN
   xdg.configFile = {
     "Proton/VPN/settings.json".text = builtins.toJSON {
       protocol = "wireguard";
@@ -99,6 +91,7 @@ in
     };
   };
 
+  # Earthpaper
   home.activation.earthpaper = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     if [[ ! -e ${lib.escapeShellArg wallpaper} ]]; then
       run install -D -m 644 ${blankWallpaper} ${lib.escapeShellArg wallpaper}
@@ -149,6 +142,7 @@ in
     };
   };
 
+  # Folder icons
   xdg.configFile."autostart/folder-icons.desktop".text =
     let
       icons = {
@@ -173,6 +167,16 @@ in
       X-GNOME-Autostart-enabled=true
       NoDisplay=true
     '';
+
+  gtk = {
+    enable = true;
+    iconTheme = style.icons;
+    gtk3.theme = {
+      name = "adw-gtk3";
+      package = pkgs.adw-gtk3;
+    };
+    cursorTheme = style.cursors;
+  };
   xdg.desktopEntries = {
     "org.gnome.Extensions" = {
       name = "Extensions";
