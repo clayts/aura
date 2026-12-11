@@ -68,13 +68,6 @@ in
       run install -D -m 644 ${blankWallpaper} ${lib.escapeShellArg wallpaper}
     fi
   '';
-  # Proton VPN's settings, all of them, as the app would write them. The files
-  # are read-only, so changing a setting in the app fails, as does logging out
-  # of it with the kill switch on, which turns it off first. The kill switch is
-  # the standard one (1), which blocks traffic while the VPN drops; the
-  # permanent one (2) would block it even with the app closed. When the app is
-  # opened it goes straight to the tray, without a window, and connects to the
-  # fastest Swiss server. It isn't started at login
   xdg.configFile."Proton/VPN/settings.json".text = builtins.toJSON {
     protocol = "wireguard";
     killswitch = 1;
@@ -105,14 +98,17 @@ in
     connect_at_app_startup = "CH";
     start_app_minimized = true;
   };
-  # A new wallpaper every hour, on the hour. The timer is persistent, so if the
-  # computer was off or logged out when an hour struck, it fetches one as soon
-  # as the timer starts again, but not when no hour was missed. While it waits
-  # for the internet, the hours that strike don't queue up more fetches
+  systemd.user.services.earthpaper-init = {
+    Unit.Description = "Fetch an Earth View wallpaper to replace the blank one";
+    Service = {
+      Type = "oneshot";
+      ExecCondition = "${lib.getExe' pkgs.diffutils "cmp"} -s ${wallpaper} ${blankWallpaper}";
+      ExecStart = "${lib.getExe' pkgs.systemd "systemctl"} --user start --no-block earthpaper.service";
+    };
+    Install.WantedBy = [ "default.target" ];
+  };
   systemd.user.services.earthpaper = {
     Unit.Description = "Fetch a new Earth View wallpaper";
-    # Waits until NetworkManager's connectivity check reaches the internet,
-    # then fetches
     Service = {
       Type = "oneshot";
       ExecStart = lib.getExe (
@@ -142,25 +138,6 @@ in
     };
     Install.WantedBy = [ "timers.target" ];
   };
-  # A persistent timer that has never run doesn't run when it first starts,
-  # so the first wallpaper is fetched at login, for as long as the wallpaper
-  # is still the blank one: on first use, and on each boot for guest, whose
-  # home is a tmpfs. It starts the hourly service rather than fetching itself:
-  # starting a unit that is already waiting does nothing, so if an hour strikes
-  # while the first fetch waits for the internet, there's still only one fetch
-  systemd.user.services.earthpaper-first = {
-    Unit.Description = "Fetch an Earth View wallpaper to replace the blank one";
-    Service = {
-      Type = "oneshot";
-      ExecCondition = "${lib.getExe' pkgs.diffutils "cmp"} -s ${wallpaper} ${blankWallpaper}";
-      ExecStart = "${lib.getExe' pkgs.systemd "systemctl"} --user start --no-block earthpaper.service";
-    };
-    Install.WantedBy = [ "default.target" ];
-  };
-  # Nautilus prefers a folder's custom icon, kept in its GIO metadata, to its
-  # own choice; these are set at each login. Without them, Inbox would get the
-  # Desktop icon, as GLib checks for the desktop dir before downloads, and
-  # Projects and Safe, which GLib doesn't treat as special, a plain folder icon.
   xdg.configFile."autostart/folder-icons.desktop".text =
     let
       icons = {
