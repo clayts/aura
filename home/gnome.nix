@@ -11,28 +11,6 @@ let
   blankWallpaper = pkgs.runCommand "blank-wallpaper.jpeg" { } ''
     ${lib.getExe' pkgs.imagemagick "magick"} -size 1920x1200 'gradient:${style.colors.grey1}-${style.colors.grey0}' $out
   '';
-  # Waits until NetworkManager's connectivity check reaches the internet, then
-  # fetches. exec, not oneshot, so that the wait doesn't hold up default.target
-  earthpaperService = {
-    Type = "exec";
-    ExecStart = lib.getExe (
-      pkgs.writeShellApplication {
-        name = "earthpaper-online";
-        runtimeInputs = [ pkgs.networkmanager ];
-        text = ''
-          # Listen before the first look, so a change in between isn't missed
-          exec {monitor}< <(LC_ALL=C nmcli --colors no monitor)
-          until [[ $(nmcli -t networking connectivity) == full ]]; do
-              echo "Waiting for an internet connection..."
-              # Look again at each change NetworkManager reports
-              IFS= read -r _ <&"$monitor" || exit 1
-          done
-          kill $!
-          exec ${lib.getExe packages.earthpaper} ${lib.escapeShellArg wallpaper}
-        '';
-      }
-    );
-  };
 in
 {
   home.packages = with pkgs; [
@@ -133,7 +111,28 @@ in
   # for the internet, the hours that strike don't queue up more fetches
   systemd.user.services.earthpaper = {
     Unit.Description = "Fetch a new Earth View wallpaper";
-    Service = earthpaperService;
+    # Waits until NetworkManager's connectivity check reaches the internet,
+    # then fetches
+    Service = {
+      Type = "oneshot";
+      ExecStart = lib.getExe (
+        pkgs.writeShellApplication {
+          name = "earthpaper-online";
+          runtimeInputs = [ pkgs.networkmanager ];
+          text = ''
+            # Listen before the first look, so a change in between isn't missed
+            exec {monitor}< <(LC_ALL=C nmcli --colors no monitor)
+            until [[ $(nmcli -t networking connectivity) == full ]]; do
+                echo "Waiting for an internet connection..."
+                # Look again at each change NetworkManager reports
+                IFS= read -r _ <&"$monitor" || exit 1
+            done
+            kill $!
+            exec ${lib.getExe packages.earthpaper} ${lib.escapeShellArg wallpaper}
+          '';
+        }
+      );
+    };
   };
   systemd.user.timers.earthpaper = {
     Unit.Description = "Fetch a new Earth View wallpaper every hour";
@@ -146,11 +145,15 @@ in
   # A persistent timer that has never run doesn't run when it first starts,
   # so the first wallpaper is fetched at login, for as long as the wallpaper
   # is still the blank one: on first use, and on each boot for guest, whose
-  # home is a tmpfs
+  # home is a tmpfs. It starts the hourly service rather than fetching itself:
+  # starting a unit that is already waiting does nothing, so if an hour strikes
+  # while the first fetch waits for the internet, there's still only one fetch
   systemd.user.services.earthpaper-first = {
     Unit.Description = "Fetch an Earth View wallpaper to replace the blank one";
-    Service = earthpaperService // {
+    Service = {
+      Type = "oneshot";
       ExecCondition = "${lib.getExe' pkgs.diffutils "cmp"} -s ${wallpaper} ${blankWallpaper}";
+      ExecStart = "${lib.getExe' pkgs.systemd "systemctl"} --user start --no-block earthpaper.service";
     };
     Install.WantedBy = [ "default.target" ];
   };
