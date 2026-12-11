@@ -105,14 +105,20 @@ in
     connect_at_app_startup = "CH";
     start_app_minimized = true;
   };
-  xdg.configFile."autostart/earthpaper.desktop".text = ''
-    [Desktop Entry]
-    Type=Application
-    Name=Earthpaper
-    Exec=${lib.getExe packages.earthpaper} ${wallpaper}
-    X-GNOME-Autostart-enabled=true
-    NoDisplay=true
-  '';
+  # A new wallpaper every hour, on the hour. Not at login: the last one stays
+  # until the next hour comes round
+  systemd.user.services.earthpaper = {
+    Unit.Description = "Fetch a new Earth View wallpaper";
+    Service = {
+      Type = "oneshot";
+      ExecStart = "${lib.getExe packages.earthpaper} ${wallpaper}";
+    };
+  };
+  systemd.user.timers.earthpaper = {
+    Unit.Description = "Fetch a new Earth View wallpaper every hour";
+    Timer.OnCalendar = "hourly";
+    Install.WantedBy = [ "timers.target" ];
+  };
   # Nautilus prefers a folder's custom icon, kept in its GIO metadata, to its
   # own choice; these are set at each login. Without them, Inbox would get the
   # Desktop icon, as GLib checks for the desktop dir before downloads, and
