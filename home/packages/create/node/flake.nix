@@ -13,8 +13,9 @@
             nixfmt
 
             nodejs
-            typescript-language-server
+            typescript
             vscode-langservers-extracted
+            superhtml
           ];
         };
       };

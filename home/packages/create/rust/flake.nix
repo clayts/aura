@@ -17,6 +17,7 @@
             rustfmt
             clippy
             rust-analyzer
+            taplo
             pkg-config
           ];
         };
