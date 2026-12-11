@@ -11,6 +11,12 @@ let
   blankWallpaper = pkgs.runCommand "blank-wallpaper.jpeg" { } ''
     ${lib.getExe' pkgs.imagemagick "magick"} -size 1920x1200 'gradient:${style.colors.grey1}-${style.colors.grey0}' $out
   '';
+  earthpaperService = {
+    Type = "oneshot";
+    ExecStart = "${lib.getExe packages.earthpaper} ${wallpaper}";
+    Restart = "on-failure";
+    RestartSec = "1min";
+  };
 in
 {
   home.packages = with pkgs; [
@@ -105,19 +111,32 @@ in
     connect_at_app_startup = "CH";
     start_app_minimized = true;
   };
-  # A new wallpaper every hour, on the hour. Not at login: the last one stays
-  # until the next hour comes round
+  # A new wallpaper every hour, on the hour. The timer is persistent, so if the
+  # computer was off or logged out when an hour struck, it fetches one as soon
+  # as the timer starts again, but not when no hour was missed. On failure,
+  # such as no network yet after login, it tries again each minute
   systemd.user.services.earthpaper = {
     Unit.Description = "Fetch a new Earth View wallpaper";
-    Service = {
-      Type = "oneshot";
-      ExecStart = "${lib.getExe packages.earthpaper} ${wallpaper}";
-    };
+    Service = earthpaperService;
   };
   systemd.user.timers.earthpaper = {
     Unit.Description = "Fetch a new Earth View wallpaper every hour";
-    Timer.OnCalendar = "hourly";
+    Timer = {
+      OnCalendar = "hourly";
+      Persistent = true;
+    };
     Install.WantedBy = [ "timers.target" ];
+  };
+  # A persistent timer that has never run doesn't run when it first starts,
+  # so the first wallpaper is fetched at login, for as long as the wallpaper
+  # is still the blank one: on first use, and on each boot for guest, whose
+  # home is a tmpfs
+  systemd.user.services.earthpaper-first = {
+    Unit.Description = "Fetch an Earth View wallpaper to replace the blank one";
+    Service = earthpaperService // {
+      ExecCondition = "${lib.getExe' pkgs.diffutils "cmp"} -s ${wallpaper} ${blankWallpaper}";
+    };
+    Install.WantedBy = [ "default.target" ];
   };
   # Nautilus prefers a folder's custom icon, kept in its GIO metadata, to its
   # own choice; these are set at each login. Without them, Inbox would get the
