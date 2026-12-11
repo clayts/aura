@@ -34,7 +34,7 @@
       ];
       config = {
         style = "plain";
-        pager = "never";
+        paging = "never";
         theme = "base16";
       };
     };
@@ -215,7 +215,7 @@
         l = "lsd --almost-all --long --git --group-dirs first --no-symlink --date relative";
         ls = lib.mkForce "lsd --group-dirs first";
         lt = lib.mkForce "lsd --tree --long --git --group-dirs first --no-symlink --date relative";
-        man = "batman --pager less";
+        man = "batman --paging always --pager less";
         cat = "bat";
         grep = "grep --color=auto";
         ssh = "TERM='xterm-256color' ssh";
