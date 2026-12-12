@@ -4,8 +4,8 @@ Usage: system <command> [--boot]
 
 Commands:
   sync     Build the system in $NH_FLAKE as it is and switch to it
-  update   Pull $NH_FLAKE, update its inputs, switch, then commit and push
-           flake.lock; does nothing if neither brings in any changes
+  update   Pull $NH_FLAKE, update its inputs, commit flake.lock, then
+           switch; does nothing if neither brings in any changes
   clean    Delete old generations, collect garbage, optimise the store and
            prune old boot entries
 
@@ -56,16 +56,22 @@ case "$cmd" in
             echo "Already up to date, nothing to build"
             exit 0
         fi
+        # Commit the new lock before building, so it is kept even if the
+        # build fails. Once the build succeeds, amend the commit with a
+        # summary of its package changes: dix's blank line separated
+        # CHANGED, ADDED and REMOVED blocks, without its header and closure
+        # stats
+        committed=false
+        if ! git diff --quiet -- flake.lock; then
+            git commit --quiet --message 'Update flake.lock' -- flake.lock
+            committed=true
+        fi
         old_system=$(readlink -f /nix/var/nix/profiles/system)
         rebuild
-        # Only publish the new lock once the system has built with it, with a
-        # summary of its package changes: dix's blank line separated CHANGED,
-        # ADDED and REMOVED blocks, without its header and closure stats
-        if ! git diff --quiet -- flake.lock; then
+        if $committed; then
             diff=$(dix --color never diff "$old_system" "$(readlink -f /nix/var/nix/profiles/system)" |
                 awk -v RS= -v ORS='\n\n' '/^(CHANGED|ADDED|REMOVED) /')
-            printf 'Update flake.lock\n\n%s\n' "$diff" | git commit --quiet --file - -- flake.lock
-            git push --quiet
+            printf 'Update flake.lock\n\n%s\n' "$diff" | git commit --quiet --amend --file -
         fi
         ;;
     clean)
