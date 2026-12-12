@@ -74,93 +74,93 @@ in
             color = blue;
             bold = true;
           };
-          "c-sharp:format" = special;
-          "c-sharp:preprocessor" = special;
-          "c:printf" = special;
-          "c:signal-name".color = yellow;
-          "c:storage-class" = {
-            color = orange;
-            bold = true;
-          };
-          "c:type-keyword" = {
-            color = orange;
-            bold = true;
-          };
-          "css:class-selector".color = orange;
-          "css:id-selector" = {
-            color = orange;
-            bold = true;
-          };
-          "css:property-name".color = cyan;
-          "css:pseudo-selector" = {
-            color = cyan;
-            bold = true;
-          };
-          "css:selector-symbol" = {
-            color = orange;
-            bold = true;
-          };
-          "css:type-selector" = {
-            color = red;
-            bold = true;
-          };
-          "css:vendor-specific".color = yellow;
-          "diff:added-line".color = green;
-          "diff:changed-line".color = orange;
-          "diff:diff-file".color = blue;
-          "diff:location".color = purple;
-          "diff:removed-line".color = red;
-          "go:external".color = orange;
-          "go:printf" = special;
-          "json:keyname".color = cyan;
-          "nix:path" = {
-            color = yellow;
-            underline = true;
-          };
-          "nix:uri" = {
-            color = yellow;
-            underline = true;
-          };
-          "python:builtin-function".color = green;
-          "python:class-name" = {
-            color = blue;
-            bold = true;
-          };
-          "python:decorator".color = purple;
-          "python:format" = special;
-          "python:module-handler".color = orange;
-          "rust:attribute".color = purple;
-          "rust:lifetime" = {
-            color = orange;
-            bold = false;
-            italic = false;
-          };
-          "rust:macro" = {
-            color = green;
-            bold = false;
-          };
-          "rust:scope".color = orange;
-          "sh:variable" = {
-            color = cyan;
-            bold = true;
-          };
-          "toml:non-standard-key" = {
-            color = cyan;
-            bold = true;
-          };
-          "toml:variable" = {
-            color = cyan;
-            bold = true;
-          };
-          "xml:attribute-name".color = purple;
-          "xml:attribute-value" = special;
-          "xml:element-name".color = red;
-          "xml:namespace".color = yellow;
-          "xml:processing-instruction" = special;
-          "yaml:map-key" = {
-            color = cyan;
-            bold = true;
-          };
+          # "c-sharp:format" = special;
+          # "c-sharp:preprocessor" = special;
+          # "c:printf" = special;
+          # "c:signal-name".color = yellow;
+          # "c:storage-class" = {
+          #   color = orange;
+          #   bold = true;
+          # };
+          # "c:type-keyword" = {
+          #   color = orange;
+          #   bold = true;
+          # };
+          # "css:class-selector".color = orange;
+          # "css:id-selector" = {
+          #   color = orange;
+          #   bold = true;
+          # };
+          # "css:property-name".color = cyan;
+          # "css:pseudo-selector" = {
+          #   color = cyan;
+          #   bold = true;
+          # };
+          # "css:selector-symbol" = {
+          #   color = orange;
+          #   bold = true;
+          # };
+          # "css:type-selector" = {
+          #   color = red;
+          #   bold = true;
+          # };
+          # "css:vendor-specific".color = yellow;
+          # "diff:added-line".color = green;
+          # "diff:changed-line".color = orange;
+          # "diff:diff-file".color = blue;
+          # "diff:location".color = purple;
+          # "diff:removed-line".color = red;
+          # "go:external".color = orange;
+          # "go:printf" = special;
+          # "json:keyname".color = cyan;
+          # "nix:path" = {
+          #   color = yellow;
+          #   underline = true;
+          # };
+          # "nix:uri" = {
+          #   color = yellow;
+          #   underline = true;
+          # };
+          # "python:builtin-function".color = green;
+          # "python:class-name" = {
+          #   color = blue;
+          #   bold = true;
+          # };
+          # "python:decorator".color = purple;
+          # "python:format" = special;
+          # "python:module-handler".color = orange;
+          # "rust:attribute".color = purple;
+          # "rust:lifetime" = {
+          #   color = orange;
+          #   bold = false;
+          #   italic = false;
+          # };
+          # "rust:macro" = {
+          #   color = green;
+          #   bold = false;
+          # };
+          # "rust:scope".color = orange;
+          # "sh:variable" = {
+          #   color = cyan;
+          #   bold = true;
+          # };
+          # "toml:non-standard-key" = {
+          #   color = cyan;
+          #   bold = true;
+          # };
+          # "toml:variable" = {
+          #   color = cyan;
+          #   bold = true;
+          # };
+          # "xml:attribute-name".color = purple;
+          # "xml:attribute-value" = special;
+          # "xml:element-name".color = red;
+          # "xml:namespace".color = yellow;
+          # "xml:processing-instruction" = special;
+          # "yaml:map-key" = {
+          #   color = cyan;
+          #   bold = true;
+          # };
         };
       tokens = {
         "namespace, toolModule".color = orange;
