@@ -242,7 +242,7 @@
         ];
       };
       initContent = ''
-        [[ -o interactive ]] && [[ -n $WAYLAND_DISPLAY ]] && [[ $SHLVL -eq 1 ]] && echo && rizzlefetch
+        [[ -o interactive ]] && [[ -n $WAYLAND_DISPLAY ]] && [[ $SHLVL -eq 1 ]] && echo && rizzlefetch && echo
         echo
 
         # keybindings
