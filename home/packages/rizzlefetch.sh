@@ -110,9 +110,10 @@ BEGIN {
   column(ENVIRON["LOGO"], "", 1, logo, 3, 12)
   column(ENVIRON["SEPARATOR"], " ", 0, separator, 2, 1)
   column(ENVIRON["INFO"], " ", 0, info, 1, 10)
+  printf "\033[2J\033[H"
   for (j = 1; j <= height; j++) {
     for (k = 0; k < columns; k++)
       printf "%s%*s", cell[k, j], widths[k] - visible[k, j], ""
-    if (j < height) printf "\n"
+    if (j < height) printf "\r\n"
   }
 }'
