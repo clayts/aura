@@ -27,7 +27,7 @@ def side_by_side(left: list[list[str]], right: list[list[str]]) -> list[list[str
 
     def pad(frames: list[list[str]]) -> list[list[str]]:
         width = max(visible_length(line) for frame in frames for line in frame)
-        frames = [[]] * (count - len(frames)) + frames
+        frames = [[""]] * (count - len(frames)) + frames
         return [
             [
                 line + " " * (width - visible_length(line))
@@ -106,9 +106,9 @@ def frames() -> list[list[str]]:
     )
 
 
-delay = 1 / 360
+delay = 1 / 180
 for frame in frames():
     start = time.perf_counter()
-    sys.stdout.write("\033[2J\033[H" + "\r\n".join(frame))
-    sys.stdout.flush()
+    _ = sys.stdout.write("\033[2J\033[H" + "\r\n".join(frame))
+    _ = sys.stdout.flush()
     time.sleep(max(0.0, delay - (time.perf_counter() - start)))
