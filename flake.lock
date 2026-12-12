@@ -7,11 +7,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797042410,
-        "narHash": "sha256-8PwJlx+vw7FJaXwvz/2FqPg8vu0bLpwjhdgxFLV9lsc=",
+        "lastModified": 1797044493,
+        "narHash": "sha256-JijXdPtrU3QenfBtIlgnmjuBJxWygBU94MCb+LhXH0w=",
         "owner": "clayts",
         "repo": "craft",
-        "rev": "32b10eb10cdb18a4e4fc5f0fd29cfa71da1e48ba",
+        "rev": "7b38dbbbadbe38510f7eb505511445ce90c2f9e7",
         "type": "github"
       },
       "original": {
