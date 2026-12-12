@@ -65,7 +65,7 @@
           ruff
           marksman
           rumdl
-          (python3.withPackages (ps: [ ps.terminaltexteffects ]))
+          python3
         ];
       };
     };
