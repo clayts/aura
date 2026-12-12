@@ -68,22 +68,13 @@
     ];
     text = builtins.readFile ./earthpaper/earthpaper.sh;
   };
-  rizzlefetch = pkgs.python3Packages.buildPythonApplication {
-    pname = "rizzlefetch";
-    version = "0";
-    pyproject = false;
-    src = ./rizzlefetch.py;
-    dontUnpack = true;
-    dependencies = [ pkgs.python3Packages.terminaltexteffects ];
-    installPhase = ''
-      install -Dm755 $src $out/bin/rizzlefetch
-    '';
-    makeWrapperArgs = [
-      "--prefix"
-      "PATH"
-      ":"
-      (pkgs.lib.makeBinPath [ pkgs.toilet ])
+  rizzlefetch = pkgs.writeShellApplication {
+    name = "rizzlefetch";
+    runtimeInputs = with pkgs; [
+      toilet
+      gawk
     ];
+    text = builtins.readFile ./rizzlefetch.sh;
   };
   preview = pkgs.writeShellApplication {
     name = "preview";
