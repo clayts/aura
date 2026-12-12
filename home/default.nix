@@ -6,7 +6,6 @@
   ...
 }:
 let
-  packages = import ./packages { inherit pkgs; };
   homeDirectory = config.home.homeDirectory;
 in
 {
@@ -18,7 +17,6 @@ in
     ./craft.nix
     ./zsh.nix
   ];
-  _module.args = { inherit packages; };
   home = {
     stateVersion = "26.11";
     preferXdgDirectories = true;

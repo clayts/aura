@@ -65,7 +65,10 @@
   home-manager = {
     useGlobalPkgs = true;
     useUserPackages = true;
-    extraSpecialArgs = { inherit inputs style; };
+    extraSpecialArgs = {
+      inherit inputs style;
+      packages = import ../home/packages { inherit pkgs; };
+    };
     backupFileExtension = "home-manager-backup";
     users = lib.genAttrs [ "root" "user" "guest" ] (_: ../home);
   };

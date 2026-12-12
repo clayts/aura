@@ -209,6 +209,10 @@ in
           };
         };
       rust-analyzer.settings.rust-analyzer.check.command = "clippy";
+      marksman.command = [
+        "${pkgs.marksman}/bin/marksman"
+        "server"
+      ];
     };
   };
 }
