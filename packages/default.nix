@@ -12,7 +12,7 @@
   };
   create =
     let
-      systemLock = builtins.fromJSON (builtins.readFile ../../flake.lock);
+      systemLock = builtins.fromJSON (builtins.readFile ../flake.lock);
       lock = (pkgs.formats.json { }).generate "flake.lock" {
         nodes = {
           nixpkgs = systemLock.nodes.${systemLock.nodes.root.inputs.nixpkgs};
