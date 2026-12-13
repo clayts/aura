@@ -16,9 +16,6 @@
       ruler = false;
     };
   };
-  # Craft's colours: Adwaita Dark, with aura's colours for what text is, as
-  # home/craft.nix gives them. Micro's groups are coarser than Craft's, so each
-  # takes the colour of what it most often marks in micro's own syntax files
   xdg.configFile."micro/colorschemes/custom.micro".text =
     with style.colors;
     let
@@ -92,31 +89,5 @@
       color-link gutter-warning "${yellow}"
       color-link gutter-error "${red}"
     '';
-  # Micro's Markdown, but marking each part as Craft does, in groups of its own
-  xdg.configFile."micro/syntax/markdown.yaml".text = ''
-    filetype: markdown
-
-    detect:
-        filename: "\\.(livemd|md|mkd|mkdn|markdown)$"
-
-    rules:
-        - preproc.shebang: "^[[:space:]]*>"
-        - type.emphasis: "(^|[[:space:]])(_[^ ][^_]*_|\\*[^ ][^*]*\\*)"
-        - type.strong: "(^|[[:space:]])(__[^ ][^_]*__|\\*\\*[^ ][^*]*\\*\\*)"
-        - special.heading: "^#{1,6}.*"
-        - identifier.list: "^[[:space:]]*([\\*+-]|[0-9]+\\.) "
-        - constant.link: "\\[([^][]|\\[[^]]*\\])*\\]"
-        - underlined.url: "\\]\\([^)]+\\)"
-        - underlined.url: "https?://[^ )>]+"
-        - constant.specialChar: "\\\\[[:punct:]]"
-        - special.code:
-            start: "^[[:space:]]*```"
-            end: "^[[:space:]]*```"
-            rules: []
-        - special.code:
-            start: "`"
-            end: "`"
-            rules: []
-  '';
   xdg.configFile."micro/bindings.json".text = builtins.toJSON { "Alt-/" = "lua:comment.comment"; };
 }
