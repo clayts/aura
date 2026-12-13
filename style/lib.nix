@@ -24,6 +24,20 @@
             );
         in
         "#${channel 1}${channel 3}${channel 5}";
+      # Paints a colour over another at opacity t, as an alpha of t would show it
+      mix =
+        t: over: under:
+        let
+          channel =
+            i:
+            let
+              get = color: lib.fromHexString (builtins.substring i 2 color);
+            in
+            lib.fixedWidthString 2 "0" (
+              lib.toLower (lib.toHexString (builtins.floor (t * get over + (1 - t) * get under + 0.5)))
+            );
+        in
+        "#${channel 1}${channel 3}${channel 5}";
       # Moves a colour t of the way towards white
       lighten = t: mapChannels (c: c + t * (255 - c));
       # Keeps t of a colour, darkening it towards black
@@ -36,7 +50,12 @@
         );
     in
     {
-      inherit icons cursors darken;
+      inherit
+        icons
+        cursors
+        darken
+        mix
+        ;
       fonts = lib.mapAttrs (_: font: { features = [ ]; } // font) fonts;
       colors = palette // {
         bright = lib.mapAttrs (_: lighten 0.3) palette;
