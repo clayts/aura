@@ -32,7 +32,7 @@
       string = "bold ${grey5}";
     in
     ''
-      color-link default "${grey5},${grey0}"
+      color-link default "${grey5}"
       color-link comment "italic ${grey3}"
       color-link identifier "${cyan}"
       color-link identifier.class "bold ${blue}"
@@ -71,7 +71,7 @@
       color-link match-brace "bold ${grey7},${grey2}"
       color-link cursor-line "${current-line}"
       color-link color-column "${current-line}"
-      color-link line-number "${line-number},${grey0}"
+      color-link line-number "${line-number}"
       color-link current-line-number "${grey3},${current-line}"
       color-link indent-char "${draw-spaces}"
       color-link tab-error "${red}"
