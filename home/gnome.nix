@@ -53,22 +53,8 @@ in
         }))
         auto-power-profile
         preserve-battery-health
-        # v1 only claims GNOME 45-49, so the shell won't load it on newer
-        # versions. Add the running version to its list; once a release
-        # claims it, that part can go.
-        # Its toggle only opens or closes the app. Make it start the app,
-        # which connects on startup, or disconnect and quit it, by clicking
-        # those items in the app's tray menu. NetworkManager can't connect:
-        # the app deletes its connection on every disconnect
-        (proton-vpn-toggle.overrideAttrs (old: {
-          patches = (old.patches or [ ]) ++ [ ./proton-vpn-toggle.patch ];
-          nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ pkgs.jq ];
-          preInstall = (old.preInstall or "") + ''
-            jq --arg v ${lib.versions.major pkgs.gnome-shell.version} \
-              '."shell-version" |= (. + [$v] | unique)' metadata.json > metadata.json.new
-            mv metadata.json.new metadata.json
-          '';
-        }))
+        # Ours: starts or stops the Proton VPN app (packages/proton-vpn.js)
+        packages.proton-vpn-toggle
       ]
     );
   };

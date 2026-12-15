@@ -85,6 +85,22 @@
           pkgs.replaceVars ./cloud.js { cloud = pkgs.lib.getExe command; }
         } $out/share/gnome-shell/extensions/${uuid}/extension.js
       '';
+  # A Proton VPN toggle in Quick Settings, as a GNOME Shell extension
+  proton-vpn-toggle =
+    let
+      uuid = "proton-vpn@aura";
+      metadata = (pkgs.formats.json { }).generate "metadata.json" {
+        inherit uuid;
+        name = "Proton VPN";
+        description = "Connect and disconnect Proton VPN from Quick Settings";
+        # The shell refuses extensions that don't list its version
+        shell-version = [ (pkgs.lib.versions.major pkgs.gnome-shell.version) ];
+      };
+    in
+    pkgs.runCommand "proton-vpn-toggle" { passthru.extensionUuid = uuid; } ''
+      install -Dm644 ${metadata} $out/share/gnome-shell/extensions/${uuid}/metadata.json
+      install -Dm644 ${./proton-vpn.js} $out/share/gnome-shell/extensions/${uuid}/extension.js
+    '';
   earthpaper = pkgs.writeShellApplication {
     name = "earthpaper";
     runtimeEnv.ids = ./earthpaper/earthpaper.json;
