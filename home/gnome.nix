@@ -53,6 +53,17 @@ in
         }))
         auto-power-profile
         preserve-battery-health
+        # v1 only claims GNOME 45-49, so the shell won't load it on newer
+        # versions. Add the running version to its list; once a release
+        # claims it, this override can go
+        (proton-vpn-toggle.overrideAttrs (old: {
+          nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ pkgs.jq ];
+          preInstall = (old.preInstall or "") + ''
+            jq --arg v ${lib.versions.major pkgs.gnome-shell.version} \
+              '."shell-version" |= (. + [$v] | unique)' metadata.json > metadata.json.new
+            mv metadata.json.new metadata.json
+          '';
+        }))
       ]
     );
   };
