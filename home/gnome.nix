@@ -56,10 +56,10 @@ in
         # v1 only claims GNOME 45-49, so the shell won't load it on newer
         # versions. Add the running version to its list; once a release
         # claims it, that part can go.
-        # Its toggle only opens or closes the app. Make it connect and
-        # disconnect instead, by clicking those items in the app's tray menu:
-        # NetworkManager can't, since the app deletes its connection on
-        # every disconnect
+        # Its toggle only opens or closes the app. Make it start the app,
+        # which connects on startup, or disconnect and quit it, by clicking
+        # those items in the app's tray menu. NetworkManager can't connect:
+        # the app deletes its connection on every disconnect
         (proton-vpn-toggle.overrideAttrs (old: {
           patches = (old.patches or [ ]) ++ [ ./proton-vpn-toggle.patch ];
           nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ pkgs.jq ];
