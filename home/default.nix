@@ -14,6 +14,7 @@ in
     ./gnome.nix
     ./micro.nix
     ./craft.nix
+    ./cloud.nix
     ./zsh.nix
   ];
   home = {

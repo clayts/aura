@@ -8,6 +8,12 @@
 #   cloud status    whether it's mounted, what's uploading, downloading or
 #                   waiting to upload, and rclone's latest notices
 #
+# The cloud systemd user service runs the mount's rclone (home/cloud.nix), so
+# that it isn't tied to whatever mounted Cloud: the toggle in Quick Settings
+# (cloud.js) runs cloud mount and unmount too, and rclone would otherwise go
+# when GNOME Shell restarts. The service runs cloud serve, and cloud tidy once
+# rclone has exited.
+#
 # Cloud is mounted at /run/media/$USER/user/cloud/Cloud, which Nautilus lists
 # in its sidebar as Cloud. /run/media/$USER/user is the user's own folder for
 # mounts (os/users.nix); cloud/Cloud in it is made here, as needed. Ejecting it
@@ -104,22 +110,37 @@ mount() {
     # Offline, rclone would retry for minutes before failing
     net=$(nmcli -t networking connectivity check || true)
     [[ $net == full ]] || die "no internet connection (NetworkManager says: ${net:-nothing})"
-    mkdir -p "$mount" ~/.local/state
-    rm -f "$socket" # left by a mount that wasn't unmounted
-    # --daemon returns once the mount is ready
-    rclone mount gdrive: "$mount" --daemon --vfs-cache-mode full \
-        --rc --rc-addr "unix://$socket" --rc-no-auth \
-        --log-file "$log" || {
-        rmdir "$mount" "${mount%/*}"
-        exit 1
-    }
+    # Returns once the mount is ready, as rclone tells systemd. systemctl's
+    # own message only points to the journal, so give rclone's instead
+    systemctl --user start cloud.service 2>/dev/null ||
+        die "rclone failed to mount it; its latest notices, from $log:"$'\n'"$(tail -n 5 "$log")"
     echo "$mount"
 }
 
 unmount() {
     mountpoint -q "$mount" || die "not mounted"
-    /run/wrappers/bin/fusermount3 -u "$mount" # NixOS's setuid wrapper
-    rmdir "$mount" "${mount%/*}"
+    # Fails, leaving Cloud mounted, while something is using it.
+    # NixOS's setuid wrapper
+    /run/wrappers/bin/fusermount3 -u "$mount"
+    # rclone then exits; wait for it, and for the service's tidying up
+    systemctl --user stop cloud.service
+}
+
+# The cloud service's: rclone mount, in the foreground, telling systemd once
+# the mount is ready
+serve() {
+    mkdir -p "$mount" ~/.local/state
+    rm -f "$socket" # left by a mount that wasn't unmounted
+    # rclone mounts with fusermount3, NixOS's setuid wrapper
+    PATH=/run/wrappers/bin:$PATH
+    exec rclone mount gdrive: "$mount" --vfs-cache-mode full \
+        --rc --rc-addr "unix://$socket" --rc-no-auth \
+        --log-file "$log"
+}
+
+# The cloud service's, once rclone has exited, however Cloud was unmounted
+tidy() {
+    rmdir "$mount" "${mount%/*}" 2>/dev/null || true
 }
 
 status() {
@@ -153,7 +174,7 @@ status() {
 }
 
 case "$*" in
-    setup | mount | unmount | status) "$1" ;;
+    setup | mount | unmount | status | serve | tidy) "$1" ;;
     *) echo "usage: cloud setup | mount | unmount | status" >&2
        exit 2 ;;
 esac

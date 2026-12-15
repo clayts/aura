@@ -49,16 +49,42 @@
     mkdir -p $out/share/nautilus-python/extensions
     ln -s $out/bin/safe $out/share/nautilus-python/extensions/safe.py
   '';
-  cloud = pkgs.writeShellApplication {
-    name = "cloud";
-    runtimeInputs = with pkgs; [
-      rclone
-      jq
-      networkmanager # nmcli
-      util-linux # mountpoint
-    ];
-    text = builtins.readFile ./cloud.sh;
-  };
+  # cloud.sh, as the cloud command, and cloud.js, as a GNOME Shell extension:
+  # its toggle in Quick Settings. Its service is in home/cloud.nix
+  cloud =
+    let
+      command = pkgs.writeShellApplication {
+        name = "cloud";
+        runtimeInputs = with pkgs; [
+          rclone
+          jq
+          networkmanager # nmcli
+          util-linux # mountpoint
+          systemd # systemctl
+        ];
+        text = builtins.readFile ./cloud.sh;
+      };
+      uuid = "cloud@aura";
+      metadata = (pkgs.formats.json { }).generate "metadata.json" {
+        inherit uuid;
+        name = "Cloud";
+        description = "Mount and unmount Cloud from Quick Settings";
+        # The shell refuses extensions that don't list its version
+        shell-version = [ (pkgs.lib.versions.major pkgs.gnome-shell.version) ];
+      };
+    in
+    pkgs.runCommand "cloud"
+      {
+        meta.mainProgram = "cloud";
+        passthru.extensionUuid = uuid;
+      }
+      ''
+        install -Dm755 ${pkgs.lib.getExe command} $out/bin/cloud
+        install -Dm644 ${metadata} $out/share/gnome-shell/extensions/${uuid}/metadata.json
+        install -Dm644 ${
+          pkgs.replaceVars ./cloud.js { cloud = pkgs.lib.getExe command; }
+        } $out/share/gnome-shell/extensions/${uuid}/extension.js
+      '';
   earthpaper = pkgs.writeShellApplication {
     name = "earthpaper";
     runtimeEnv.ids = ./earthpaper/earthpaper.json;
