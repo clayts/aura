@@ -1,0 +1,106 @@
+--- a/indicator.js
++++ b/indicator.js
+@@ -8,6 +8,14 @@
+ const APP_NAME = "proton.vpn.app.gtk.desktop";
+ const FLATPAK_APP_NAME = "com.protonvpn.www.desktop";
+ 
++// The app's tray icon, a StatusNotifierItem whose menu (com.canonical.dbusmenu
++// at /MenuBar) holds "Connect" (to the fastest server) or "Disconnect"
++const TRAY_PREFIX = "org.kde.StatusNotifierItem-proton.vpn.app.gtk-";
++const TRAY_LABELS = ["Connect", "Disconnect"];
++// The app numbers its menu items from 1; a handful of entries plus any
++// pinned servers stays well under this
++const TRAY_MAX_ID = 40;
++
+ const ProtonVPNToggle = GObject.registerClass(
+   class ProtonVPNToggle extends QuickSettings.QuickToggle {
+     _init(extensionObject) {
+@@ -33,7 +41,11 @@
+       );
+ 
+       this._toggle = new ProtonVPNToggle(extensionObject);
+-      this._toggle.connect("clicked", () => this._toggleApp());
++      this._toggle.connect("clicked", () => {
++        this._connectOrDisconnect().catch((e) =>
++          console.error(`Proton VPN Toggle: ${e.message}`)
++        );
++      });
+ 
+       this._timeout = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+         this._vpnToggle =
+@@ -58,12 +70,69 @@
+       );
+     }
+ 
+-    _toggleApp() {
+-      const app = this._getApp();
+-      if (app?.get_n_windows() > 0)
+-        app.request_quit();
+-      else
+-        app?.activate();
++    // Click Connect or Disconnect in the app's tray menu, so the app itself
++    // connects or disconnects and keeps its kill switch and status in step.
++    // Without the app running there is no menu: start it instead
++    async _connectOrDisconnect() {
++      const bus = Gio.DBus.session;
++      const call = (name, path, iface, method, params, replyType) =>
++        bus.call(
++          name,
++          path,
++          iface,
++          method,
++          params,
++          replyType ? new GLib.VariantType(replyType) : null,
++          Gio.DBusCallFlags.NONE,
++          -1,
++          null
++        );
++
++      const [names] = (
++        await call(
++          "org.freedesktop.DBus",
++          "/org/freedesktop/DBus",
++          "org.freedesktop.DBus",
++          "ListNames",
++          null,
++          "(as)"
++        )
++      ).deepUnpack();
++      const tray = names.find((name) => name.startsWith(TRAY_PREFIX));
++      if (!tray) {
++        this._getApp()?.activate();
++        return;
++      }
++
++      const ids = Array.from({ length: TRAY_MAX_ID }, (_, i) => i + 1);
++      const [items] = (
++        await call(
++          tray,
++          "/MenuBar",
++          "com.canonical.dbusmenu",
++          "GetGroupProperties",
++          new GLib.Variant("(aias)", [ids, ["label"]]),
++          "(a(ia{sv}))"
++        )
++      ).deepUnpack();
++      const item = items.find(([, props]) =>
++        TRAY_LABELS.includes(props.label?.unpack())
++      );
++      if (!item)
++        throw new Error(`no ${TRAY_LABELS.join(" or ")} in the app's tray menu`);
++
++      await call(
++        tray,
++        "/MenuBar",
++        "com.canonical.dbusmenu",
++        "Event",
++        new GLib.Variant("(isvu)", [
++          item[0],
++          "clicked",
++          GLib.Variant.new_string(""),
++          0,
++        ])
++      );
+     }
+ 
+     _updateState() {

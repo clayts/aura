@@ -55,8 +55,13 @@ in
         preserve-battery-health
         # v1 only claims GNOME 45-49, so the shell won't load it on newer
         # versions. Add the running version to its list; once a release
-        # claims it, this override can go
+        # claims it, that part can go.
+        # Its toggle only opens or closes the app. Make it connect and
+        # disconnect instead, by clicking those items in the app's tray menu:
+        # NetworkManager can't, since the app deletes its connection on
+        # every disconnect
         (proton-vpn-toggle.overrideAttrs (old: {
+          patches = (old.patches or [ ]) ++ [ ./proton-vpn-toggle.patch ];
           nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ pkgs.jq ];
           preInstall = (old.preInstall or "") + ''
             jq --arg v ${lib.versions.major pkgs.gnome-shell.version} \
