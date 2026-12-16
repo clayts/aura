@@ -39,7 +39,7 @@ in
         auto-power-profile
         preserve-battery-health
         packages.proton-vpn-toggle
-        packages.cloud
+        packages.cloud # and with it the cloud command
       ]
     );
   };
