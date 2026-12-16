@@ -1,8 +1,9 @@
 // cloud's GNOME Shell extension (see cloud.sh): a Cloud toggle in Quick
 // Settings, which runs cloud mount or cloud unmount. It's on while Cloud is
 // mounted, however that happened, such as by the cloud command or ejecting it
-// in Nautilus, and a cloud then shows in the top bar. If mounting or
-// unmounting fails, a notification says why.
+// in Nautilus, and a cloud then shows in the top bar. Its arrow opens Cloud
+// in Files, mounting it first if need be. If mounting or unmounting fails, a
+// notification says why.
 
 import Gio from "gi://Gio";
 import GLib from "gi://GLib";
@@ -10,7 +11,7 @@ import GObject from "gi://GObject";
 import * as Main from "resource:///org/gnome/shell/ui/main.js";
 import { Extension } from "resource:///org/gnome/shell/extensions/extension.js";
 import {
-  QuickToggle,
+  QuickMenuToggle,
   SystemIndicator,
 } from "resource:///org/gnome/shell/ui/quickSettings.js";
 
@@ -30,14 +31,19 @@ const CloudIndicator = GObject.registerClass(
       this._icon.iconName = ICON;
 
       // Clicking flips it before clicked, so it's then what was asked for
-      this._toggle = new QuickToggle({
+      this._toggle = new QuickMenuToggle({
         title: "Cloud",
         iconName: ICON,
         toggleMode: true,
+        menuEnabled: true,
+        menuButtonAccessibleName: "Open Cloud",
       });
       this._toggle.connect("clicked", () =>
         this._run(this._toggle.checked ? "mount" : "unmount")
       );
+      // Its arrow, and the keyboard's menu key, open its menu; it has none,
+      // so open Cloud instead
+      this._toggle.menu.open = () => this._open();
       this.quickSettingsItems.push(this._toggle);
 
       // The mounts Nautilus lists, Cloud among them while it's mounted
@@ -60,7 +66,23 @@ const CloudIndicator = GObject.registerClass(
       this._icon.visible = mounted;
     }
 
-    // Runs cloud mount or cloud unmount, with the toggle greyed out meanwhile
+    // Opens Cloud in Files, mounting it first if it isn't
+    async _open() {
+      if (!this._toggle.checked && !(await this._run("mount"))) return;
+      Main.overview.hide();
+      Main.panel.closeQuickSettings();
+      try {
+        Gio.AppInfo.launch_default_for_uri(
+          Gio.File.new_for_path(MOUNT).get_uri(),
+          global.create_app_launch_context(0, -1)
+        );
+      } catch (e) {
+        Main.notifyError("Couldn't open Cloud", e.message);
+      }
+    }
+
+    // Runs cloud mount or cloud unmount, with the toggle greyed out meanwhile;
+    // whether it succeeded
     async _run(command) {
       this._toggle.reactive = false;
       let error;
@@ -75,11 +97,12 @@ const CloudIndicator = GObject.registerClass(
       } catch (e) {
         error = e.message;
       }
-      if (this._destroyed) return;
+      if (this._destroyed) return false;
       if (error !== undefined)
         Main.notifyError(`Couldn't ${command} Cloud`, error);
       this._toggle.reactive = true;
       this._sync();
+      return error === undefined;
     }
 
     destroy() {
