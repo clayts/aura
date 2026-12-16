@@ -8,6 +8,8 @@
   services = {
     desktopManager.gnome.enable = true;
     displayManager.gdm.enable = true;
+    # Its own module installs it, so excludePackages can't leave it out
+    gnome.gnome-initial-setup.enable = false;
   };
   networking.networkmanager.settings.connectivity.uri =
     "http://nmcheck.gnome.org/check_network_status.txt";
@@ -21,7 +23,6 @@
     gnome.excludePackages = with pkgs; [
       decibels
       epiphany
-      gnome-initial-setup
       gnome-connections
       gnome-console
       gnome-contacts
