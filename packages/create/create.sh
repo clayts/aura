@@ -1,9 +1,11 @@
-: "${languages:?}" # Set by runtimeEnv in home/packages/default.nix
-: "${lock:?}" # Set by runtimeEnv in home/packages/default.nix
+: "${languages:?}" # Set by runtimeEnv in packages/default.nix
+: "${lock:?}" # Set by runtimeEnv in packages/default.nix
 
-# Each language is a folder in $languages: its init.sh, whose first line is a
-# comment describing it, fills the new project's folder, from its template
-# folder, given as $template, and the project's name, as $name
+# Each language is a folder in $languages. The new project's folder gets the
+# files in common, then those in the language's template folder, replacing any
+# of common's with the same name; then the language's init.sh, whose first
+# line is a comment describing it, finishes it off, given the project's name
+# as $name
 usage() {
     cat <<EOF
 Usage: ${0##*/} <language> <name>
@@ -46,10 +48,10 @@ if [[ -e $name ]]; then
     exit 1
 fi
 
-# shellcheck disable=SC2034 # Used by init.sh
-template=$languages/$language/template
 mkdir "$name"
 cd "$name" || exit
+cp -rT --no-preserve=mode "$languages/common" .
+cp -rT --no-preserve=mode "$languages/$language/template" .
 # shellcheck source=/dev/null
 source "$languages/$language/init.sh"
 cp --no-preserve=mode "$lock" flake.lock
