@@ -11,33 +11,21 @@
     let
       inherit (pkgs) lib;
       palette = lib.importJSON colors;
+      # A "#rrggbb" colour's red, green and blue, from 0 to 255
+      channels = color: lib.genList (i: lib.fromHexString (builtins.substring (1 + 2 * i) 2 color)) 3;
+      # The "#rrggbb" colour with these channels, each rounded down
+      rgb =
+        channels:
+        "#"
+        + lib.concatMapStrings (
+          c: lib.fixedWidthString 2 "0" (lib.toLower (lib.toHexString (builtins.floor c)))
+        ) channels;
       # Applies f to each channel of a "#rrggbb" colour
-      mapChannels =
-        f: color:
-        let
-          channel =
-            i:
-            lib.fixedWidthString 2 "0" (
-              lib.toLower (
-                lib.toHexString (builtins.floor (f (lib.fromHexString (builtins.substring i 2 color))))
-              )
-            );
-        in
-        "#${channel 1}${channel 3}${channel 5}";
+      mapChannels = f: color: rgb (map f (channels color));
       # Paints a colour over another at opacity t, as an alpha of t would show it
       mix =
         t: over: under:
-        let
-          channel =
-            i:
-            let
-              get = color: lib.fromHexString (builtins.substring i 2 color);
-            in
-            lib.fixedWidthString 2 "0" (
-              lib.toLower (lib.toHexString (builtins.floor (t * get over + (1 - t) * get under + 0.5)))
-            );
-        in
-        "#${channel 1}${channel 3}${channel 5}";
+        rgb (lib.zipListsWith (a: b: t * a + (1 - t) * b + 0.5) (channels over) (channels under));
       # Moves a colour t of the way towards white
       lighten = t: mapChannels (c: c + t * (255 - c));
       # Keeps t of a colour, darkening it towards black
