@@ -66,6 +66,7 @@
           marksman
           rumdl
           python3
+          typescript
         ];
       };
     };
