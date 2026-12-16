@@ -50,7 +50,7 @@
     ln -s $out/bin/safe $out/share/nautilus-python/extensions/safe.py
   '';
   # cloud.sh, as the cloud command, and cloud.js, as a GNOME Shell extension:
-  # its toggle in Quick Settings. Its service is in home/cloud.nix
+  # its toggle in Quick Settings. Its service is in home/gnome.nix
   cloud =
     let
       command = pkgs.writeShellApplication {

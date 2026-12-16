@@ -8,7 +8,7 @@
 #   cloud status    whether it's mounted, what's uploading, downloading or
 #                   waiting to upload, and rclone's latest notices
 #
-# The cloud systemd user service runs the mount's rclone (home/cloud.nix), so
+# The cloud systemd user service runs the mount's rclone (home/gnome.nix), so
 # that it isn't tied to whatever mounted Cloud: the toggle in Quick Settings
 # (cloud.js) runs cloud mount and unmount too, and rclone would otherwise go
 # when GNOME Shell restarts. The service runs cloud serve, and cloud tidy once
