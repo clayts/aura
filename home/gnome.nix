@@ -53,8 +53,8 @@ in
         }))
         auto-power-profile
         preserve-battery-health
-        # Ours: starts or stops the Proton VPN app (packages/proton-vpn.js)
         packages.proton-vpn-toggle
+        packages.cloud
       ]
     );
   };
@@ -90,6 +90,20 @@ in
       tray_pinned_servers = [ ];
       connect_at_app_startup = "CH";
       start_app_minimized = true;
+    };
+  };
+
+  # Runs the mount's rclone, for cloud mount, until Cloud is unmounted
+  systemd.user.services.cloud = {
+    Unit = {
+      Description = "Cloud, the Cloud folder on Google Drive";
+      # A rebuild leaves a mounted Cloud as it is
+      X-SwitchMethod = "keep-old";
+    };
+    Service = {
+      Type = "notify"; # rclone says when the mount's ready
+      ExecStart = "${lib.getExe packages.cloud} serve";
+      ExecStopPost = "${lib.getExe packages.cloud} tidy";
     };
   };
 

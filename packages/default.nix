@@ -62,9 +62,9 @@
           util-linux # mountpoint
           systemd # systemctl
         ];
-        text = builtins.readFile ./cloud.sh;
+        text = builtins.readFile ./cloud/cloud.sh;
       };
-      uuid = "cloud@aura";
+      uuid = "cloud@local";
       metadata = (pkgs.formats.json { }).generate "metadata.json" {
         inherit uuid;
         name = "Cloud";
@@ -82,7 +82,7 @@
         install -Dm755 ${pkgs.lib.getExe command} $out/bin/cloud
         install -Dm644 ${metadata} $out/share/gnome-shell/extensions/${uuid}/metadata.json
         install -Dm644 ${
-          pkgs.replaceVars ./cloud.js { cloud = pkgs.lib.getExe command; }
+          pkgs.replaceVars ./cloud/cloud.js { cloud = pkgs.lib.getExe command; }
         } $out/share/gnome-shell/extensions/${uuid}/extension.js
       '';
   # A Proton VPN toggle in Quick Settings, as a GNOME Shell extension

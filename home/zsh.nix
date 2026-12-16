@@ -16,6 +16,7 @@
     packages.sing
     packages.system
     packages.rizzlefetch
+    packages.cloud
     grc
     yt-dlp
   ];
