@@ -8,8 +8,12 @@ let
     allowResignation = true
     resignThreshold = -0.90
     resignConsecTurns = 3
-    maxVisits = 500
-    ponderingEnabled = false
+    # Root visits per move, counting ones kept from pondering. About 7s at
+    # ~35 visits/s on the Arc iGPU with this b28 net
+    maxVisits = 250
+    # Think on the player's time, so moves often start from a reused tree
+    ponderingEnabled = true
+    maxVisitsPondering = 1000
     maxTimePondering = 60.0
     lagBuffer = 1.0
     numSearchThreads = 5
