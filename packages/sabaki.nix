@@ -24,10 +24,10 @@ let
   };
   sabaki-unwrapped = pkgs.appimageTools.wrapType2 rec {
     pname = "sabaki";
-    version = "0.60.2";
+    version = "0.60.3";
     src = pkgs.fetchurl {
       url = "https://github.com/SabakiHQ/Sabaki/releases/download/v${version}/sabaki-v${version}-linux-x64.AppImage";
-      hash = "sha256-m60d/lHz4CLarv2kHMlqVowwhNXuz4JEbuZMwYF08KE=";
+      hash = "sha256-c9Q3HuMaf5ijEeafhZuckm0/XZk0UaFD9LU1AwuG58I=";
     };
     extraPkgs = pkgs: with pkgs; [ libxshmfence ];
   };
