@@ -134,7 +134,7 @@ in
       };
     };
     timers.earthpaper = {
-      Unit.Description = "Fetch a new Earth View wallpaper every hour";
+      Unit.Description = "Fetch a new Earth View wallpaper every day";
       Timer = {
         OnCalendar = "daily";
         Persistent = true;

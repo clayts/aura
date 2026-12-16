@@ -175,7 +175,7 @@
         custom.directory_icon = {
           when = true;
           style = "blue";
-          command = "lsd -d $(pwd) --icon always | cut -c1-2";
+          command = ''lsd -d "$PWD" --icon always | cut -c1-2'';
           format = "[$symbol($output )]($style)";
         };
         shlvl = {

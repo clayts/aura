@@ -1,4 +1,4 @@
-: "${ids:?}" # Set by runtimeEnv in home/packages/default.nix
+: "${ids:?}" # Set by runtimeEnv in packages/default.nix
 target="${1:-$HOME/.local/share/earthpaper/image.jpeg}"
 id=$(jq -r '.[]' "$ids" | shuf -n 1)
 
