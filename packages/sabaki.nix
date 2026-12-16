@@ -12,7 +12,7 @@ let
     ponderingEnabled = false
     maxTimePondering = 60.0
     lagBuffer = 1.0
-    numSearchThreads = 6
+    numSearchThreads = 5
     searchFactorAfterOnePass = 0.50
     searchFactorAfterTwoPass = 0.25
     searchFactorWhenWinning = 0.40
