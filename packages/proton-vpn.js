@@ -8,6 +8,9 @@
 // for each connect and deletes it on disconnect. So the toggle drives the
 // app, by clicking items in its tray menu over D-Bus, and the app keeps its
 // kill switch and status in step.
+//
+// GNOME's own VPN toggle and icon would show Proton's connection too, so
+// they're hidden while there's no other VPN to show.
 
 import Gio from "gi://Gio";
 import GLib from "gi://GLib";
@@ -31,6 +34,56 @@ const TRAY_PREFIX = "org.kde.StatusNotifierItem-proton.vpn.app.gtk-";
 // The app numbers its menu items from 1; a handful of entries plus any
 // pinned servers stays well under this
 const TRAY_MAX_ID = 40;
+
+// GNOME's own VPN toggle and top bar icon list every VPN connection, Proton's
+// among them, so they'd show beside ours while it's connected. Hide them while
+// all the VPN connections NetworkManager has are Proton's
+class BuiltinVPNHider {
+  constructor() {
+    // GNOME's network indicator is set up asynchronously
+    this._idle = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+      this._idle = null;
+      this._network = Main.panel.statusArea.quickSettings._network;
+      const toggle = this._network?._vpnToggle;
+      const icon = this._network?._vpnIndicator;
+      // If GNOME has changed, show both rather than fail
+      if (!toggle || !icon) return GLib.SOURCE_REMOVE;
+      this._toggle = toggle;
+      this._icon = icon;
+      for (const actor of [toggle, icon])
+        actor.connectObject("notify::visible", () => this._sync(), this);
+      // Removing another VPN leaves the toggle showing, unnotified
+      this._network._client?.connectObject(
+        "connection-removed",
+        () => this._sync(),
+        this
+      );
+      this._sync();
+      return GLib.SOURCE_REMOVE;
+    });
+  }
+
+  _sync() {
+    const onlyProton = (this._network._client?.get_connections() ?? [])
+      .filter((c) => ["vpn", "wireguard"].includes(c.get_connection_type()))
+      .every((c) => c.get_id().startsWith(CONNECTION_PREFIX));
+    if (!onlyProton) return;
+    // Hiding notifies visible again, but then there's nothing to do
+    for (const actor of [this._toggle, this._icon])
+      if (actor.visible) actor.visible = false;
+  }
+
+  destroy() {
+    if (this._idle) GLib.Source.remove(this._idle);
+    if (!this._toggle) return;
+    this._toggle.disconnectObject(this);
+    this._icon.disconnectObject(this);
+    this._network._client?.disconnectObject(this);
+    // Have GNOME show them again as it would have
+    this._toggle._sync?.();
+    this._icon.visible = this._toggle.checked;
+  }
+}
 
 const ProtonVPNIndicator = GObject.registerClass(
   class ProtonVPNIndicator extends SystemIndicator {
@@ -221,9 +274,12 @@ export default class ProtonVPNExtension extends Extension {
   enable() {
     this._indicator = new ProtonVPNIndicator();
     Main.panel.statusArea.quickSettings.addExternalIndicator(this._indicator);
+    this._hider = new BuiltinVPNHider();
   }
 
   disable() {
+    this._hider.destroy();
+    this._hider = null;
     this._indicator.destroy();
     this._indicator = null;
   }
