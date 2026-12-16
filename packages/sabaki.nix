@@ -35,23 +35,21 @@ let
     url = "https://raw.githubusercontent.com/SabakiHQ/Sabaki/950c5d9f6b4eeb0d9090aff6fe91c42b0221632e/logo.png";
     hash = "sha256-P5DKX+ecTCPN8p4D4BXeObP+TKSOc4Fi+sGmoJ6KLjw=";
   };
-  sabaki-config = pkgs.writeText "settings.json" (
-    builtins.toJSON {
-      "engines.list" = [
-        {
-          name = "GnuGo";
-          path = "${pkgs.gnugo}/bin/gnugo";
-          args = "--mode gtp";
-        }
-        {
-          name = "KataGo";
-          path = "${pkgs.katago}/bin/katago";
-          args = "gtp -model ${neural-network} -config ${katago-config}";
-        }
-      ];
-      "view.show_menubar" = false;
-    }
-  );
+  sabaki-config = (pkgs.formats.json { }).generate "settings.json" {
+    "engines.list" = [
+      {
+        name = "GnuGo";
+        path = pkgs.lib.getExe pkgs.gnugo;
+        args = "--mode gtp";
+      }
+      {
+        name = "KataGo";
+        path = pkgs.lib.getExe pkgs.katago;
+        args = "gtp -model ${neural-network} -config ${katago-config}";
+      }
+    ];
+    "view.show_menubar" = false;
+  };
   sabaki = pkgs.writeShellApplication {
     name = "sabaki";
     runtimeInputs = [ pkgs.jq ];

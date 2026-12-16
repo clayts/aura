@@ -1,5 +1,6 @@
 {
   pkgs,
+  lib,
   inputs,
   osConfig,
   style,
@@ -122,7 +123,7 @@ in
           };
         };
       rust-analyzer.settings.rust-analyzer.check.command = "clippy";
-      marksman.command.executable = "${pkgs.marksman}/bin/marksman";
+      marksman.command.executable = lib.getExe pkgs.marksman;
     };
   };
 }

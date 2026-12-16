@@ -52,7 +52,6 @@
     };
     consoleLogLevel = 0;
   };
-  programs.nix-ld.enable = true;
   time.timeZone = "Europe/London";
   i18n.defaultLocale = "en_GB.UTF-8";
   console.useXkbConfig = true;
@@ -76,6 +75,7 @@
     memoryPercent = 100;
   };
   programs = {
+    nix-ld.enable = true;
     zsh.enable = true;
     gamemode.enable = true;
     nh = {

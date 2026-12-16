@@ -1,4 +1,3 @@
-#!/usr/bin/env bash
 # Print the hostname in a random three-colour gradient, beside some system info
 export LC_ALL=C.UTF-8
 

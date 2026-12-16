@@ -231,7 +231,18 @@
         ignoreAllDups = true;
         ignoreSpace = true;
       };
-      historySubstringSearch.enable = true;
+      historySubstringSearch = {
+        enable = true;
+        # Ghostty's arrows send these in application mode, as when editing a command
+        searchUpKey = [
+          "^[[A"
+          "$terminfo[kcuu1]"
+        ];
+        searchDownKey = [
+          "^[[B"
+          "$terminfo[kcud1]"
+        ];
+      };
       syntaxHighlighting.enable = true;
       autosuggestion = {
         enable = true;
@@ -241,12 +252,10 @@
         ];
       };
       initContent = ''
-        [[ -o interactive ]] && [[ -n $WAYLAND_DISPLAY ]] && [[ $SHLVL -eq 1 ]] && rizzlefetch && echo
+        [[ -n $WAYLAND_DISPLAY ]] && [[ $SHLVL -eq 1 ]] && rizzlefetch && echo
         echo
 
         # keybindings
-        bindkey "$terminfo[kcuu1]" history-substring-search-up
-        bindkey "$terminfo[kcud1]" history-substring-search-down
         bindkey  "^[[H"   beginning-of-line
         bindkey  "^[[F"   end-of-line
         bindkey  "^[[3~"  delete-char
