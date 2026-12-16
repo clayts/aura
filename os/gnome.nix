@@ -21,6 +21,7 @@
     gnome.excludePackages = with pkgs; [
       decibels
       epiphany
+      gnome-initial-setup
       gnome-connections
       gnome-console
       gnome-contacts
