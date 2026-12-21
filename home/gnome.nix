@@ -15,6 +15,7 @@ in
 {
   home.packages = with pkgs; [
     packages.sabaki
+    dolphin-emu
     packages.earthpaper
     packages.safe
     gnome-firmware
