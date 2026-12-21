@@ -69,9 +69,6 @@
     };
     # Swap files on disk, created only once zram runs low
     swapspace.enable = true;
-    # Dolphin's rules let the user, not only root, use a GameCube controller
-    # adapter or a DolphinBar
-    udev.packages = [ pkgs.dolphin-emu ];
   };
   zramSwap = {
     enable = true;
