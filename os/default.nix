@@ -75,7 +75,40 @@
     memoryPercent = 100;
   };
   programs = {
-    nix-ld.enable = true;
+    # Runs AppImages like any other program, TotK Recomp's installer among them
+    appimage = {
+      enable = true;
+      binfmt = true;
+      package = pkgs.appimage-run.override {
+        extraPkgs = pkgs: [ pkgs.libdecor ]; # for SDL 3
+      };
+    };
+    nix-ld = {
+      enable = true;
+      # What SDL 3 games need beyond the defaults, such as the one TotK Recomp's
+      # installer builds
+      libraries = with pkgs; [
+        vulkan-loader
+        libGL
+        wayland
+        libxkbcommon
+        libdecor
+        libx11
+        libxcursor
+        libxext
+        libxfixes
+        libxi
+        libxrandr
+        libxscrnsaver
+        libxtst
+        alsa-lib
+        libpulseaudio
+        pipewire
+        dbus
+        fontconfig
+        fribidi
+      ];
+    };
     zsh.enable = true;
     gamemode.enable = true;
     nh = {
