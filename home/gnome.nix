@@ -4,6 +4,7 @@
   config,
   style,
   packages,
+  inputs,
   ...
 }:
 let
@@ -16,6 +17,7 @@ in
   home.packages = with pkgs; [
     packages.sabaki
     dolphin-emu
+    inputs.totk.packages.${pkgs.stdenv.hostPlatform.system}.default
     packages.earthpaper
     packages.safe
     gnome-firmware

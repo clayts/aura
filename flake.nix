@@ -13,6 +13,10 @@
       url = "github:clayts/craft";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    totk = {
+      url = "github:clayts/totk";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nix-index-database = {
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";
