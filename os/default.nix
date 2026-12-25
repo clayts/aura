@@ -113,4 +113,19 @@
     };
   };
   hardware.enableAllFirmware = true;
+  # Some of the firmware is unpacked with unar, whose gnustep-base doesn't build
+  # with clang 23. Drop this once https://github.com/NixOS/nixpkgs/pull/607236
+  # reaches nixos-unstable
+  nixpkgs.overlays = [
+    (_: prev: {
+      unar =
+        let
+          clangStdenv = prev.llvmPackages_21.stdenv;
+        in
+        prev.unar.override {
+          inherit clangStdenv;
+          gnustep-base = prev.gnustep-base.override { inherit clangStdenv; };
+        };
+    })
+  ];
 }
