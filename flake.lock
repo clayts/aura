@@ -132,11 +132,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798214331,
-        "narHash": "sha256-9EYxfqEaPRBKKLptSs6m+ptSEGe0dxe6weS9tdm4uXI=",
+        "lastModified": 1798214634,
+        "narHash": "sha256-rnzbXGBR+HZqvtOKDtbYmRfKEyvI2E5Id6SmRKc9qd8=",
         "owner": "clayts",
         "repo": "totk",
-        "rev": "6a922009c45f18f0c668be719e47dec0cd6303be",
+        "rev": "d9ab628356d0f154674139475094a2c673db854b",
         "type": "github"
       },
       "original": {
