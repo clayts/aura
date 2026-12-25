@@ -29,7 +29,10 @@ in
     gitte
     impression
     mission-center
-    proton-vpn
+    # The build checks for Python metadata named proton-vpn, but it's named
+    # proton-vpn-gtk-app. Drop this once https://github.com/NixOS/nixpkgs/pull/607213
+    # reaches nixos-unstable
+    (proton-vpn.overrideAttrs { dontCheckPythonMetadata = true; })
   ];
 
   # Extensions
