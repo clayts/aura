@@ -17,7 +17,9 @@ in
   home.packages = with pkgs; [
     packages.sabaki
     dolphin-emu
-    inputs.totk.packages.${pkgs.stdenv.hostPlatform.system}.default
+    (inputs.totk.packages.${pkgs.stdenv.hostPlatform.system}.default.override {
+      lensFlare = false; # Flickers white at sunset on this laptop's graphics
+    })
     packages.earthpaper
     packages.safe
     gnome-firmware
