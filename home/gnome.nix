@@ -28,19 +28,8 @@ in
     celluloid
     gitte
     impression
-    # The build looks for its copy of nvtop where cargo 1.100 puts it, which
-    # isn't where the package does. Drop this once
-    # https://github.com/NixOS/nixpkgs/pull/607267 reaches nixos-unstable
-    (mission-center.overrideAttrs (old: {
-      postPatch = old.postPatch + ''
-        mkdir -p build/subprojects/magpie/src/debug/build/magpie-platform-linux
-        ln -sfn ../native build/subprojects/magpie/src/debug/build/magpie-platform-linux/native
-      '';
-    }))
-    # The build checks for Python metadata named proton-vpn, but it's named
-    # proton-vpn-gtk-app. Drop this once https://github.com/NixOS/nixpkgs/pull/607213
-    # reaches nixos-unstable
-    (proton-vpn.overrideAttrs { dontCheckPythonMetadata = true; })
+    mission-center
+    proton-vpn
   ];
 
   # Extensions

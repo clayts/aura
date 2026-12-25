@@ -30,10 +30,11 @@
     inputs:
     let
       system = "x86_64-linux";
-      pkgs = import inputs.nixpkgs {
+      nixpkgs = import inputs.nixpkgs {
         inherit system;
         config.allowUnfree = true;
       };
+      pkgs = nixpkgs.extend (_: import ./workarounds.nix);
     in
     {
       nixosConfigurations.aura = inputs.nixpkgs.lib.nixosSystem {
@@ -46,6 +47,11 @@
           { nixpkgs.pkgs = pkgs; }
         ];
       };
+      # The path of each package with a workaround as it is in nixpkgs, for
+      # system update to look for in the cache
+      workarounds = builtins.mapAttrs (name: _: nixpkgs.${name}.outPath) (
+        import ./workarounds.nix nixpkgs
+      );
       packages.${system}.install = pkgs.writeShellApplication {
         name = "install";
         runtimeEnv.flake = "${inputs.self}";

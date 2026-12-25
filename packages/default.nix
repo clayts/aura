@@ -143,9 +143,11 @@ in
   };
   system = pkgs.writeShellApplication {
     name = "system";
-    runtimeInputs = [
-      pkgs.dix
-      pkgs.git
+    runtimeInputs = with pkgs; [
+      curl
+      dix
+      git
+      jq
     ];
     text = builtins.readFile ./system.sh;
   };
