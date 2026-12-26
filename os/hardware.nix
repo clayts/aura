@@ -106,18 +106,6 @@
     ];
   };
 
-  systemd.user.services =
-    let
-      # [HACK] libcamera's GPU image processing draws a grid over the picture, so use
-      # the CPU. Remove once the picture has no grid without it. It's likely the bug
-      # described at https://patchwork.libcamera.org/patch/28149/, not fixed as of 0.8.0
-      environment.LIBCAMERA_SOFTISP_MODE = "cpu";
-    in
-    {
-      pipewire = { inherit environment; };
-      wireplumber = { inherit environment; };
-    };
-
   services.fprintd.enable = true;
   # The lock screen gives up on the fingerprint after 3 tries or 30 seconds
   security.pam.services.gdm-fingerprint.rules.auth.fprintd.settings = {
