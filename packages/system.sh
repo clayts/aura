@@ -5,8 +5,7 @@ Usage: system <command> [--boot]
 Commands:
   sync     Build the system in $NH_FLAKE as it is and switch to it
   update   Pull $NH_FLAKE, update its inputs, commit flake.lock, then
-           switch; does nothing if neither brings in any changes. Lists
-           any workarounds that nixpkgs no longer needs
+           switch; does nothing if neither brings in any changes
   clean    Delete old generations, collect garbage, optimise the store and
            prune old boot entries
 
@@ -39,27 +38,6 @@ pull() {
     [[ $(git rev-parse HEAD) != "$before" ]]
 }
 
-# List the packages in workarounds.nix that the cache has as they are in the
-# locked nixpkgs. They build without their workarounds, so those can go
-check_workarounds() {
-    local workarounds name path removable=()
-    if ! workarounds=$(nix eval --json .#workarounds | jq -r 'to_entries[] | "\(.key) \(.value)"') ||
-        ! curl -sSf --max-time 10 -o /dev/null https://cache.nixos.org/nix-cache-info; then
-        echo "Couldn't check whether any workarounds can be removed" >&2
-        return
-    fi
-    while read -r name path; do
-        path=${path#/nix/store/}
-        if [[ -n $path ]] && curl -sfI --max-time 10 -o /dev/null "https://cache.nixos.org/${path%%-*}.narinfo"; then
-            removable+=("$name")
-        fi
-    done <<<"$workarounds"
-    if [[ ${#removable[@]} -gt 0 ]]; then
-        echo "Workarounds no longer needed, which can be removed from $NH_FLAKE/workarounds.nix:"
-        printf '  %s\n' "${removable[@]}"
-    fi
-}
-
 case "$cmd" in
     sync)
         rebuild
@@ -74,9 +52,6 @@ case "$cmd" in
         pulled=false
         pull && pulled=true
         nix flake update
-        # Last, so the build's output doesn't bury it, and even if that fails,
-        # as an outdated workaround can be why
-        trap check_workarounds EXIT
         if ! $pulled && git diff --quiet -- flake.lock; then
             echo "Already up to date, nothing to build"
             exit 0

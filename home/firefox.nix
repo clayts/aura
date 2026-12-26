@@ -79,7 +79,8 @@ in
           "intl.accept_languages" = "en-GB,en";
           "browser.tabs.insertAfterCurrent" = true;
           "middlemouse.paste" = config.dconf.settings."org/gnome/desktop/interface".gtk-enable-primary-paste;
-          "media.webrtc.camera.allow-pipewire" = true; # lets camera work
+          #[HACK] Lets the camera work. Remove once it's on by default in about:config
+          "media.webrtc.camera.allow-pipewire" = true;
           "browser.urlbar.scotchBonnet.enableOverride" = false; # disable search engine dropdown in address bar
           "sidebar.verticalTabs" = false;
           "sidebar.main.tools" = "";
@@ -127,12 +128,12 @@ in
                 "personal-bookmarks"
               ];
             };
-            # Above Firefox's own layout version (kVersion in
+            #[HACK] Above Firefox's own layout version (kVersion in
             # CustomizableUI.sys.mjs, 28 for now). Firefox migrates a layout
             # saved with an older one, and as home-manager rewrites it at every
             # start, would do so each time; it only checks for older ones, so
             # any higher number does, without reading Firefox's own from the
-            # installed Firefox
+            # installed Firefox. Remove if home-manager stops rewriting it
             "currentVersion" = 1000;
           };
           "browser.newtabpage.activity-stream.feeds.section.highlights" = false;

@@ -59,7 +59,8 @@
     "d /run/media/${user.name}/user 0700 ${user.name} ${user.group} -"
   ]) (lib.filter (user: user.isNormalUser) (lib.attrValues config.users.users));
 
-  # Without ~/.gitconfig, git config --global writes to home-manager's read-only ~/.config/git/config
+  #[HACK] Without ~/.gitconfig, git config --global writes to home-manager's read-only
+  # ~/.config/git/config. Remove if home-manager stops managing that file
   system.userActivationScripts.gitconfig = "touch ~/.gitconfig";
 
   home-manager = {

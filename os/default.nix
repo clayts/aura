@@ -20,8 +20,8 @@
   ];
   boot = {
     tmp.useTmpfs = true;
-    # 7.3's webcam driver caps gain too low, leaving the picture dark. 7.4 fixes
-    # it, but linuxPackages_testing's 7.4-rc2 crashes the sound driver; rc3 fixes that
+    #[HACK] The webcam's picture is dark before 7.4, whose driver no longer caps its
+    # gain too low. Remove once nixpkgs' default kernel is 7.4 or newer
     kernelPackages = pkgs.linuxPackages_latest;
     kernelParams = [
       "quiet"
@@ -113,4 +113,19 @@
     };
   };
   hardware.enableAllFirmware = true;
+  #[HACK] Some of the firmware is unpacked with unar, whose gnustep-base doesn't
+  # build with clang 23. Remove once https://github.com/NixOS/nixpkgs/pull/607236
+  # reaches nixos-unstable
+  nixpkgs.overlays = [
+    (_: prev: {
+      unar =
+        let
+          clangStdenv = prev.llvmPackages_21.stdenv;
+        in
+        prev.unar.override {
+          inherit clangStdenv;
+          gnustep-base = prev.gnustep-base.override { inherit clangStdenv; };
+        };
+    })
+  ];
 }
