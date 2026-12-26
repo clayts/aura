@@ -18,7 +18,7 @@ in
     packages.sabaki
     dolphin-emu
     (inputs.totk.packages.${pkgs.stdenv.hostPlatform.system}.default.override {
-      #[HACK] It flickers white at sunset on this laptop's graphics. Remove once
+      # [HACK] It flickers white at sunset on this laptop's graphics. Remove once
       # it doesn't with this set to true, which a Mesa or TotK Recomp update may fix
       lensFlare = false;
     })
@@ -30,7 +30,7 @@ in
     celluloid
     gitte
     impression
-    #[HACK] The build looks for its copy of nvtop where cargo 1.100 puts it, which
+    # [HACK] The build looks for its copy of nvtop where cargo 1.100 puts it, which
     # isn't where the package does. Remove once
     # https://github.com/NixOS/nixpkgs/pull/607267 reaches nixos-unstable
     (mission-center.overrideAttrs (old: {
@@ -39,7 +39,7 @@ in
         ln -sfn ../native build/subprojects/magpie/src/debug/build/magpie-platform-linux/native
       '';
     }))
-    #[HACK] The build checks for Python metadata named proton-vpn, but it's named
+    # [HACK] The build checks for Python metadata named proton-vpn, but it's named
     # proton-vpn-gtk-app. Remove once https://github.com/NixOS/nixpkgs/pull/607213
     # reaches nixos-unstable
     (proton-vpn.overrideAttrs { dontCheckPythonMetadata = true; })
@@ -285,8 +285,7 @@ in
       binding = "<Super>Return";
       command = "ghostty +new-window";
     };
-    #[HACK] Silences annoying daily beeps. Remove once they don't come back without it
-    "org/gnome/evolution-data-server/calendar".notify-enable-audio = false;
+    "org/gnome/evolution-data-server/calendar".notify-enable-audio = false; # Silences annoying daily beeps
     "io/missioncenter/MissionCenter" = {
       first-time-running = false;
       performance-show-fans = false;

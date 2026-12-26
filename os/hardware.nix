@@ -93,7 +93,7 @@
       ];
     };
     sensor.iio.enable = true;
-    #[HACK] The ISH rejects Intel's generic firmware and needs Lenovo's signed one.
+    # [HACK] The ISH rejects Intel's generic firmware and needs Lenovo's signed one.
     # linux-firmware links that under a product_family CRC this machine doesn't
     # match, so also offer it under the vendor-only name the kernel tries next.
     # Remove once linux-firmware links it under a name this machine does match
@@ -108,11 +108,11 @@
 
   systemd.user.services =
     let
-      #[HACK] libcamera's GPU image processing draws a grid over the picture, so use
+      # [HACK] libcamera's GPU image processing draws a grid over the picture, so use
       # the CPU. Remove once the picture has no grid without it. It's likely the bug
       # described at https://patchwork.libcamera.org/patch/28149/, not fixed as of 0.8.0
       environment.LIBCAMERA_SOFTISP_MODE = "cpu";
-      #[HACK] libcamera has no tuning for the webcam, so it shows the sensor's colours
+      # [HACK] libcamera has no tuning for the webcam, so it shows the sensor's colours
       # uncorrected, which look grey. This is its generic tuning plus a colour
       # matrix that raises saturation by 1.5x, rows summing to 1 so greys stay grey.
       # Remove once libcamera has its own imx471.yaml, or if the colours look right

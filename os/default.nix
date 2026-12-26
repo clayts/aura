@@ -20,7 +20,7 @@
   ];
   boot = {
     tmp.useTmpfs = true;
-    #[HACK] The webcam's picture is dark before 7.4, whose driver no longer caps its
+    # [HACK] The webcam's picture is dark before 7.4, whose driver no longer caps its
     # gain too low. Remove once nixpkgs' default kernel is 7.4 or newer
     kernelPackages = pkgs.linuxPackages_latest;
     kernelParams = [
@@ -113,7 +113,7 @@
     };
   };
   hardware.enableAllFirmware = true;
-  #[HACK] Some of the firmware is unpacked with unar, whose gnustep-base doesn't
+  # [HACK] Some of the firmware is unpacked with unar, whose gnustep-base doesn't
   # build with clang 23. Remove once https://github.com/NixOS/nixpkgs/pull/607236
   # reaches nixos-unstable
   nixpkgs.overlays = [
