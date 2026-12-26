@@ -112,30 +112,6 @@
       # the CPU. Remove once the picture has no grid without it. It's likely the bug
       # described at https://patchwork.libcamera.org/patch/28149/, not fixed as of 0.8.0
       environment.LIBCAMERA_SOFTISP_MODE = "cpu";
-      # [HACK] libcamera has no tuning for the webcam, so it shows the sensor's colours
-      # uncorrected, which look grey. This is its generic tuning plus a colour
-      # matrix that raises saturation by 1.5x, rows summing to 1 so greys stay grey.
-      # Remove once libcamera has its own imx471.yaml, or if the colours look right
-      # without it
-      environment.LIBCAMERA_SIMPLE_TUNING_FILE = toString (
-        pkgs.writeText "imx471.yaml" ''
-          %YAML 1.1
-          ---
-          version: 1
-          algorithms:
-            - BlackLevel:
-            - Awb:
-            - Ccm:
-                ccms:
-                  - ct: 6500
-                    ccm: [  1.3505, -0.2935, -0.057,
-                           -0.1495,  1.2065, -0.057,
-                           -0.1495, -0.2935,  1.443 ]
-            - Adjust:
-            - Agc:
-          ...
-        ''
-      );
     in
     {
       pipewire = { inherit environment; };
